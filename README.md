@@ -4,6 +4,8 @@ Certified Regret Bounds in Independent Quitting Games
 
 Tohid Atashbar. Version v1.0, 14 December 2026. Not yet peer reviewed.
 
+Archived on Zenodo: https://doi.org/10.5281/zenodo.25181579 (all versions). Version 1.0: https://doi.org/10.5281/zenodo.25181580 .
+
 ## What this is
 
 A paper (`paper/restrict.pdf`, with its LaTeX source `paper/restrict.tex`), a reference

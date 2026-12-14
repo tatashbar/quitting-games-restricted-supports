@@ -1,0 +1,26 @@
+n=3: exact terminal sums, regular interior optimum and mixed sure anchor pass
+n=4, lambda=1/3: sharp grand fraction 1/175 PASS
+   stationary product at the approximate root: A quit probability 1 - 3.586e-04, B quit probability 0.005720, exact regret 2.71e-66, grand-quit probability within 1e-30 of the sharp fraction
+n=4, lambda=1: sharp grand fraction 1/15 PASS
+   stationary product at the approximate root: A quit probability 1 - 9.809e-05, B quit probability 0.066686, exact regret 8.98e-66, grand-quit probability within 1e-30 of the sharp fraction
+n=4, lambda=2: sharp grand fraction 1/5 PASS
+   stationary product at the approximate root: A quit probability 1 - 1.155e-05, B quit probability 0.200007, exact regret 2.45e-66, grand-quit probability within 1e-30 of the sharp fraction
+n=4, lambda=40: sharp grand fraction 16000/17661 PASS
+   stationary product at the approximate root: A quit probability 1 - 2.030e-11, B quit probability 0.905951, exact regret 1.70e-72, grand-quit probability within 1e-30 of the sharp fraction
+n=5, lambda=1/3: sharp grand fraction 1/781 PASS
+   stationary product at the approximate root: A quit probability 1 - 1.519e-05, B quit probability 0.001280, exact regret 7.20e-65, grand-quit probability within 1e-30 of the sharp fraction
+n=5, lambda=1: sharp grand fraction 1/31 PASS
+   stationary product at the approximate root: A quit probability 1 - 3.421e-06, B quit probability 0.032259, exact regret 6.30e-66, grand-quit probability within 1e-30 of the sharp fraction
+n=5, lambda=2: sharp grand fraction 16/121 PASS
+   stationary product at the approximate root: A quit probability 1 - 1.006e-07, B quit probability 0.132231, exact regret 8.14e-68, grand-quit probability within 1e-30 of the sharp fraction
+n=5, lambda=40: sharp grand fraction 512000/579281 PASS
+   stationary product at the approximate root: A quit probability 1 - 4.314e-17, B quit probability 0.883854, exact regret 4.76e-77, grand-quit probability within 1e-30 of the sharp fraction
+n=6, lambda=1/3: sharp grand fraction 1/3367 PASS
+   stationary product at the approximate root: A quit probability 1 - 1.106e-06, B quit probability 0.000297, exact regret 3.59e-66, grand-quit probability within 1e-30 of the sharp fraction
+n=6, lambda=1: sharp grand fraction 1/63 PASS
+   stationary product at the approximate root: A quit probability 1 - 2.160e-07, B quit probability 0.015873, exact regret 2.34e-69, grand-quit probability within 1e-30 of the sharp fraction
+n=6, lambda=2: sharp grand fraction 8/91 PASS
+   stationary product at the approximate root: A quit probability 1 - 1.592e-09, B quit probability 0.087912, exact regret 9.74e-71, grand-quit probability within 1e-30 of the sharp fraction
+n=6, lambda=40: sharp grand fraction 51200000/59376303 PASS
+   stationary product at the approximate root: A quit probability 1 - 1.669e-22, B quit probability 0.862297, exact regret 3.11e-83, grand-quit probability within 1e-30 of the sharp fraction
+All exact grand-coalition checks passed.

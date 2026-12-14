@@ -1,0 +1,802 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={The Cost of Restricting Who Can Quit Together},pdfauthor={Tohid Atashbar}]{hyperref}
+\usepackage{etoolbox}
+\DeclareTextCommandDefault{\textasteriskcentered}{\ensuremath{*}}
+\DeclareTextCommandDefault{\textbullet}{\ensuremath{\bullet}}
+\DeclareTextCommandDefault{\textsection}{\ensuremath{\mathsection}}
+\renewcommand{\baselinestretch}{1.213}
+\AtBeginEnvironment{table}{\renewcommand{\baselinestretch}{1}\selectfont}
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\makeatother
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+\urlstyle{tt}
+\renewcommand{\labelitemi}{$\bullet$}
+
+\newtheorem{mainthm}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\reg}{\operatorname{Reg}}
+\newcommand{\one}{\mathbf{1}}
+\DeclareMathOperator{\conv}{conv}
+
+\title{\vspace*{-2.5em}The Cost of Restricting Who Can Quit Together\\[0.6ex] \large Certified Regret Bounds in Independent Quitting Games\thanks{This paper is Part~11 of a series on undiscounted quitting games. Part~1: \emph{A Finite Certificate for Exact-Equilibrium Nonexistence in Cyclic Quitting Games}, \href{https://doi.org/10.5281/zenodo.25037246}{doi:10.5281/zenodo.25037246}. Part~2: \emph{Logarithmic-Period Approximation in Tournament Quitting Games}, \href{https://doi.org/10.5281/zenodo.25039623}{doi:10.5281/zenodo.25039623}. Part~3: \emph{Game 201/2: Exact Nonexistence and the Unattained Zero-Regret Infimum}, \href{https://doi.org/10.5281/zenodo.25059070}{doi:10.5281/zenodo.25059070}. Part~4: \emph{Robust Nonattainment of Nash Equilibrium in a Four-Player Quitting Game}, \href{https://doi.org/10.5281/zenodo.25067942}{doi:10.5281/zenodo.25067942}. Part~5: \emph{Exact Nonexistence and Logarithmic Periods in Forked Quitting Games}, \href{https://doi.org/10.5281/zenodo.25072200}{doi:10.5281/zenodo.25072200}. Part~6: \emph{Public-State Complexity of Targeted Equilibria in Quitting Games}, \href{https://doi.org/10.5281/zenodo.25077892}{doi:10.5281/zenodo.25077892}. Part~7: \emph{Private Memory Tradeoffs in Quitting Games}, \href{https://doi.org/10.5281/zenodo.25078036}{doi:10.5281/zenodo.25078036}. Part~8: \emph{The Rank Boundary for Periodic Equilibrium in Quitting Games}, \href{https://doi.org/10.5281/zenodo.25080276}{doi:10.5281/zenodo.25080276}. Part~9: \emph{Joint Quitting in Approximate Equilibria of Quitting Games}, \href{https://doi.org/10.5281/zenodo.25080673}{doi:10.5281/zenodo.25080673}. Part~10: \emph{Exact Equilibrium and Infinite Clocks in Three-Player Quitting Games}, \href{https://doi.org/10.5281/zenodo.25102385}{doi:10.5281/zenodo.25102385}. Further parts are in preparation. Each part can be read on its own. The current list of parts, with a link to the repository of each (paper, programs and saved outputs), is at \url{https://github.com/tatashbar/tatashbar/blob/main/REPOSITORIES.md} (section Quitting games).}}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version v1.0, 14 December 2026}
+
+\makeatletter
+\renewcommand{\@fnsymbol}[1]{\ensuremath{\ifcase#1\or *\or \dagger\or \ddagger\else\@ctrerr\fi}}
+\makeatother
+\begin{document}
+\lefthyphenmin=2 \righthyphenmin=3
+\maketitle
+
+\begin{abstract}
+\noindent
+An undiscounted quitting game ends at the first date at which some player quits. We ask how much incentive is lost when the prescribed profile may let only certain groups of players quit with positive probability at one date, while deviations stay unrestricted. For each fixed number of players and each downward-closed family of allowed quitting supports we give an additive approximation scheme, with running time polynomial in the inverse error and in the input bit length, for the infimum of initial Nash regret over independent strategies that obey the restriction. It returns certified rational bounds and an allowed calendar of finitely many dates followed by perpetual waiting, whose exact regret is the upper bound. The key step compresses every profile through the square roots of the survival probabilities of all players and of each player's opponents. The degree of the polynomial grows linearly with the number of players; the scheme shows computability, and it is not a practical method. As an application, for every $n\ge3$ we give $n$-player games with an exact stationary equilibrium in which every independent profile that never lets all $n$ players quit together has regret at least $1/n$ in the units of the table; the least probability of quitting by all players among exact equilibria is $1/(2^n-1)$, and for $n\ge4$ weighted tables raise it arbitrarily close to one, while the normalized regret bound tends to zero. For three players $1/3$ is the exact value. The scheme does not decide whether an infimum is zero.
+\end{abstract}
+
+\noindent\textbf{Keywords:} quitting games; stochastic games; approximate equilibrium; Nash regret; support restrictions; simultaneous quitting; approximation scheme.
+
+\noindent\textbf{JEL codes:} C73, C72, C63.
+
+\section{Introduction}\label{sec:intro}
+
+In a quitting game each of finitely many players chooses at every date to continue or to quit. The game ends as soon as somebody quits, with payoffs that depend on the set of players who quit at that date; if nobody ever quits, the players receive a fixed vector. There is no discounting. Before the end the only history is ``everybody has continued so far''. That simple observation does not make equilibrium easy to compute. Players may spread small probabilities over a very long calendar, a deviation can stop at any date, and a perturbation can move mass between eventual absorption and perpetual continuation. The payoff of a continuation in which everyone waits forever is a payoff of the game, not a free terminal parameter.
+
+This paper asks a quantitative question. A designer, or a proof, may insist that only certain groups of players be allowed to quit with positive probability at the same date. How large an incentive loss can that insistence impose? We restrict the \emph{prescribed} profile and leave the deviation test unchanged. Thus at a date reserved for one player, an opponent may deviate by quitting and then receives the actual payoff of the joint quit. The same distinction matters when the restriction is a convention that a single player can disregard. We measure the quality of a profile by its \emph{initial regret}, the largest gain that a player can obtain at the start of the game by a unilateral deviation, and we write $R_\F$ for the infimum of the initial regret over the independent profiles whose quitting supports lie in a downward-closed family $\F$ of sets of players.
+
+\paragraph{Results.} The two main results answer two sides of the question. Theorem~\ref{thm:algorithm} shows that for a fixed number $n$ of players the restricted infimum $R_\F$ can be computed to any additive error $a>0$ in time polynomial in $1/a$ and in the bit length of the payoff table. The algorithm returns rational numbers $L\le R_\F\le U$ with $U-L<a$ and an allowed profile of finitely many dates followed by perpetual waiting, whose exact regret is $U$. The lower bound $L$ holds for every allowed independent profile, periodic or not and with arbitrary private memory, not only for the calendars that the algorithm enumerates. The dynamic program makes at most of order $a^{-(5n+1)}$ transitions, up to factors depending on $n$ alone and powers of $\log(n/a)$, and each transition takes time polynomial in $1/a$ and in the input bit length, so the degree grows with $n$; the result concerns computability for fixed $n$ and is not a practical procedure (Remark~\ref{rem:time}). A positive restricted infimum therefore has a finite certificate (Corollary~\ref{cor:certificate}); for the unrestricted infimum, computable bounds with finite certificates, obtained by a minimization over a finite family of profiles whose size is exponential in $1/a$, are in the notes of \hyperlink{cite.gershuni2026clock}{Gershuni} (\hyperlink{cite.gershuni2026clock}{2026a}) (Section~\ref{sec:lit}). Theorem~\ref{thm:grand} gives, for every $n\ge3$, games with an exact stationary equilibrium in which every independent profile has regret at least $(1-(2^n-1)P_I)/n$ in the units of the table, where $P_I$ is the probability that all $n$ players quit together. Hence forbidding only the coalition of all players costs regret at least $1/n$, while all proper coalitions stay allowed (Corollary~\ref{cor:supportcost}); for three players $1/3$ is the exact value of $R_\F$ whenever the singletons are allowed. The least probability $P_I$ among exact equilibria is $1/(2^n-1)$, and for $n\ge4$ a weighted family raises the least required $P_I$ to $\lambda^n/((1+\lambda)^n-1)$, which tends to one as $\lambda\to\infty$; the payoff range of these tables grows with $\lambda$, so the normalized regret bound tends to zero.
+
+\paragraph{The proofs.} The algorithm rests on a compression lemma (Lemma~\ref{lem:compress}): every profile can be replaced by one with $O(n^2/\theta)$ dates whose terminal law, honest payoffs and best-reply payoffs differ by $O(\theta)$, and the replacement keeps the allowed supports. The ledger that decides where dates may be merged is the sum, over the set of all players and the $n$ sets of a player's opponents, of the decreases of the square roots of the survival probabilities; merged dates are replaced by successive dates at which a single player may quit, which is allowed by downward closure. A rounding of quit probabilities to a geometric alphabet and of continuation values to a grid then reduces the problem to a finite dynamic program whose one-date map is nonexpansive. The lower bound of Theorem~\ref{thm:grand} combines two elementary facts: each player can secure the centred payoff zero against all opponents, and every proper nonempty coalition has centred total $-1$; summing the players' payoffs gives the inequality. This is the payoff test of Part~9 of this series (\hyperlink{cite.atashbar2026i}{Atashbar}, \hyperlink{cite.atashbar2026i}{2026b}) with a sharper security level. The constant $1/(2^n-1)$ is the bound of \hyperlink{cite.gershuni2026watch}{Gershuni} (\hyperlink{cite.gershuni2026watch}{2026e}), Theorem~4, on the probability that security inequalities alone can force on a coalition in tables with $r_i(C\cup\{i\})=-r_i(C)$; our tables with $\lambda=1$ attain it.
+
+\paragraph{Two further examples.} Appendix~\ref{app:periodic-return} gives an open set of four-player games without stationary approximate equilibrium in which two exact equilibria of period two coexist, with different laws of the terminal coalition: one lets pairs quit, the other lets triples quit. Appendix~\ref{app:material-coactivity} gives a sign condition and a kernel condition on the singleton payoffs of four-player games which, together with a condition on pair payoffs and a strictly negative payoff of perpetual continuation for some player, implies that every independent $\varepsilon$-equilibrium with $\varepsilon$ small enough ends with probability bounded below with two or more players quitting together; the constants are not computed. Both are illustrations of how joint quitting enters approximate equilibria; neither is used in the proofs of the main results, and results of the same kind are in Part~9 and in the work of \hyperlink{cite.sv2001}{Solan and Vieille} (\hyperlink{cite.sv2001}{2001}, \hyperlink{cite.sv2003}{2003}) (Section~\ref{sec:lit}).
+
+\paragraph{Limits.} All results concern initial Nash regret against unilateral deviations, with independent private randomization; correlation devices and public signals are not considered. The algorithm is for a fixed number of players; its running time is not polynomial when $n$ is part of the input, and its constants are far too large for computation. It approximates the infimum to a given additive error and does not decide whether an infimum equals zero. The bound of Theorem~\ref{thm:grand} holds for the constructed tables only; for $n\ge4$ the bound $1/n$ is not claimed to be the value of $R_\F$, and in the weighted family the normalized bound tends to zero as the required grand-quit probability tends to one. Section~\ref{sec:limits} lists all limits.
+
+\paragraph{Organization.} Section~\ref{sec:lit} describes the literature, the earlier parts of the series and earlier public notes. Section~\ref{sec:model} defines the games and states Theorem~\ref{thm:algorithm}. Section~\ref{sec:compress} proves the truncation and compression lemmas, and Section~\ref{sec:computation} the theorem. Section~\ref{sec:gap} states and discusses Theorem~\ref{thm:grand}. Section~\ref{sec:code} describes the programs, Section~\ref{sec:limits} lists what is not claimed and Section~\ref{sec:how} says how the work was carried out. Appendix~\ref{app:extensions} gives three extensions of the scheme, Appendix~\ref{app:grand-family} the tables and proofs for Theorem~\ref{thm:grand}, and Appendices~\ref{app:periodic-return} and~\ref{app:material-coactivity} the two further examples.
+
+\section{Related literature and earlier work}\label{sec:lit}
+
+\paragraph{Quitting games.} \hyperlink{cite.sv2001}{Solan and Vieille} (\hyperlink{cite.sv2001}{2001}) introduced quitting games and proved the existence of approximate equilibria under conditions on the payoffs; the four-player example of \hyperlink{cite.sv2003}{Solan and Vieille} (\hyperlink{cite.sv2003}{2003}) shows that the relevant strategies need not be stationary. \hyperlink{cite.solan1999}{Solan} (\hyperlink{cite.solan1999}{1999}) proved the existence of equilibrium payoffs in three-player absorbing games. \hyperlink{cite.ss2020}{Solan and Solan} (\hyperlink{cite.ss2020}{2020}) relate quitting games to linear complementarity problems and distinguish stationary constructions from constructions with a public correlation device; no public device is available here. \hyperlink{cite.akrs2024}{Ashkenazi-Golan et~al.} (\hyperlink{cite.akrs2024}{2024}) characterize limits of approximate equilibria through absorption paths, which combine jumps with diffuse stretches of absorption by single players, and \hyperlink{cite.akrs2026}{Ashkenazi-Golan et~al.} (\hyperlink{cite.akrs2026}{2026}), building on the recursive approach of \hyperlink{cite.aps1990}{Abreu et~al.} (\hyperlink{cite.aps1990}{1990}), characterize a set of payoffs through absorption by one player at a time. The present problem is different: the algorithm works at a positive tolerance, and its lower bound covers the original best-reply operator also when a support restriction has a positive cost. Recent work on lim-average equilibria in stochastic games (\hyperlink{cite.neyman2026}{Neyman}, \hyperlink{cite.neyman2026}{2026}) lets players observe the chosen mixed actions; in our model only realized quits are observed.
+
+\paragraph{Algorithms and complexity.} \hyperlink{cite.bht2026}{Brice et~al.} (\hyperlink{cite.bht2026}{2026}) study equilibria in concurrent stopping games, in which play stops with probability one under every profile; the constrained existence problem for Nash equilibrium is undecidable there already with ten players, and they give an algorithm for an approximate version of that problem whose running time is exponential. Their class excludes the outcome of perpetual continuation, which our model keeps. \hyperlink{cite.bms2014}{Bouyer et~al.} (\hyperlink{cite.bms2014}{2014}) show that constrained mixed Nash equilibrium is undecidable in concurrent games with terminal rewards and three players. \hyperlink{cite.bit2026}{Bose et~al.} (\hyperlink{cite.bit2026}{2024}) show, for any fixed number of players, that approximate equilibria with respect to bounded-memory strategies can be found in $\mathrm{FNP}^{\mathrm{NP}}$ provided that one with a smaller error exists, with quitting games as a special case. Theorem~\ref{thm:algorithm} concerns a different object: the infimum of initial Nash regret over all independent profiles obeying a support restriction, approximated in polynomial time for a fixed number of players, with a lower bound valid for all such profiles.
+
+\paragraph{Existence of approximate equilibrium.} Public Lean developments of 12 December 2026 state that every finite quitting game has a uniform equilibrium payoff in independent behavioural strategies (\hyperlink{cite.gershuni2026exist}{Gershuni}, \hyperlink{cite.gershuni2026exist}{2026d}), and that every finite stochastic game with public states and actions has a uniform equilibrium payoff (\hyperlink{cite.schiffner2026}{Schiffner}, \hyperlink{cite.schiffner2026}{2026}). Remark~\ref{rem:existence} explains what these statements would imply for the quantities of this paper. None of our results uses them.
+
+\paragraph{Earlier parts of this series.} The compression of Lemma~\ref{lem:compress} is of the kind of the compression of Part~7 (\hyperlink{cite.atashbar2026g}{Atashbar}, \hyperlink{cite.atashbar2026g}{2026c}), Section~8, paragraph ``Compressing a profile'', which keeps the dates of large mass and merges the others greedily into bins; there the ledger is the total quit mass, here it is the decrease of square roots of survival probabilities of $n+1$ sets of players, and the replacement keeps the allowed supports. The inequality $(x-x')/\sqrt x\le2(\sqrt x-\sqrt{x'})$, summed along a decreasing survival probability, is used in the same way in the proof of the main theorem of the paper on finite stopping calendars by the author (\hyperlink{cite.atashbar2026cal}{Atashbar}, \hyperlink{cite.atashbar2026cal}{2026a}), Section~5; that paper also shows, in a three-player quitting game, that profiles with $H$ dates have regret at least $1/(405H)$ (its Proposition~7.1 and Corollary~7.2), so the number $O(n^2/a)$ of dates in Theorem~\ref{thm:algorithm} cannot be reduced to $o(1/a)$ in general. The lower bound of Theorem~\ref{thm:grand} is of the kind of the payoff test of Part~9 (\hyperlink{cite.atashbar2026i}{Atashbar}, \hyperlink{cite.atashbar2026i}{2026b}), Proposition~7.1: a security level for each player is combined with the accounting bound of Part~9, Lemma~3.4, here with the coalition of all players as the exceptional coalition. Part~9 also gives games with an exact stationary equilibrium in which every profile of small regret has joint quitting bounded below (its Theorem~4, parts (1) and (4), on a four-player box, and Proposition~8.2, for every $n\ge3$); restricting those games to at most one quitter per date therefore already has a positive regret floor. What Theorem~\ref{thm:grand} adds is that only the coalition of all players is forbidden, that the constant is sharp, and that the required probability of that coalition can be close to one. Part~9 also has exact equilibria of period two together with a positive floor on the regret of stationary profiles (Theorem~5, parts (1) and (2)) and forces joint quitting on a box by excluding signed singleton paths (Theorem~5, part (3), with Theorem~1, Proposition~4.6 and Proposition~9.3); Appendices~\ref{app:periodic-return} and~\ref{app:material-coactivity} are results of the same kind for other tables.
+
+\paragraph{Earlier public notes.} The public repository elazarg/UniformEquilibrium of E.~Gershuni contains notes that are close to several of our results. The note \nolinkurl{FORBIDDEN_COALITIONS_AND_FIXED_TARGET_MOMENTS.md} (commit 23a3a6b, 18 November 2026), \hyperlink{cite.gershuni2026forbid}{Gershuni} (\hyperlink{cite.gershuni2026forbid}{2026b}), has the model of this paper for four players: a downward-closed family of allowed supports, imposed at every date, also after a refusal, with unrestricted unilateral deviations. On a class of four-player games it characterizes by finite convex moment tests whether restricted calendars reach vanishing regret, shows that forbidding a list of coalitions is equivalent to letting the probability of those exits vanish, gives a one-date lower bound for a forbidden coalition of size $r\ge2$ through $r$-th roots of survival probabilities, and gives a four-player game with an exact equilibrium in which every calendar with one possible quitter per date has regret at least $1/3$. So the restricted model and a positive cost of a support restriction in a game with zero unrestricted regret are in that note. The notes on quantile clocks (\nolinkurl{QUANTILE_CLOCK_COMPRESSION.md}, commit 61bf457, 2 October 2026, with Lean files of 26 August and 5 October 2026), \hyperlink{cite.gershuni2026clock}{Gershuni} (\hyperlink{cite.gershuni2026clock}{2026a}), compress every independent profile of an $n$-player game onto a finite clock, keeping perpetual continuation and controlling unrestricted best replies: each player's law is replaced by $K$ atoms of mass $1/K$ at midpoint quantiles of that law, and the dates are then moved to a common clock that keeps simultaneous quits. For every $n$ this gives a finite family of $\binom{(2n+1)K}{K}^n$ independent profiles whose least exact regret $a_K$ satisfies $\max\{0,a_K-(4n-2)M/K\}\le R_{2^I}\le a_K$, where $M$ bounds the absolute payoffs; so the unrestricted infimum is computable to any additive error, with a finite certificate whenever it is positive, by a minimization over a number of profiles that grows exponentially in $K$; a further note gives another explicit finite family for four players with an explicit error. A quantile date is a date at which the same player already quits with positive probability, so this compression maps an allowed profile to an allowed profile, and the same minimization over the allowed profiles of the family gives bounds of the same kind for $R_\F$; this observation is not stated in the notes. The notes \nolinkurl{ALL_FOUR_FIRST_QUITTERS_AND_UNBOUNDED_JOINT_DATES.md} (commit cead5ed, 18 November 2026) and \nolinkurl{SHARP_SPARSITY_FOR_COMPULSORY_GRAND_EXITS.md} (commit 1f7a924, 26 November 2026), \hyperlink{cite.gershuni2026grand}{Gershuni} (\hyperlink{cite.gershuni2026grand}{2026c}), give four-player games with exact equilibria in which every profile of small regret quits with all four players together with probability bounded below, also for nonperiodic private clocks, by summing payoffs against a singleton security level; this is the phenomenon and the method of Theorem~\ref{thm:grand} for four players. The note \nolinkurl{CHATGPT_EXTERNAL__FINITE_WATCHDOG_GEOMETRIC_SECURITY_NO_GO.md} (commit 61bf457, 2 October 2026), \hyperlink{cite.gershuni2026watch}{Gershuni} (\hyperlink{cite.gershuni2026watch}{2026e}), Theorem~4, considers $n$-player tables with $r_i(C\cup\{i\})=-r_i(C)$ for every nonempty set $C$ of opponents of $i$ and $r_i(\{i\})\ge0$, which include our centred tables of Theorem~\ref{thm:grand} with $\lambda=1$. Pairing each $C$ with $C\cup\{i\}$, it shows that the uniform law on the $2^n-1$ nonempty coalitions satisfies every security inequality $\sum_Sp(S)r_i(S)\ge0$, so that for laws on the nonempty coalitions these inequalities alone force probability at most $1/(2^n-1)$ on any coalition. The constant $1/(2^n-1)$ and the pairing of coalitions are therefore in that note; it does not claim that the bound is attained. We have not verified the proofs of these notes; ours do not depend on them.
+
+\paragraph{What this paper adds.} It adds, for every fixed number of players and every downward-closed family of allowed supports, a compression with square-root ledgers over $n+1$ sets of players that keeps the allowed supports, the reduction to a finite dynamic program with a nonexpansive one-date map, and hence an additive approximation scheme running in time polynomial in the inverse error for fixed $n$, with certified rational bounds and an explicit allowed calendar, where the finite family of \hyperlink{cite.gershuni2026clock}{Gershuni} (\hyperlink{cite.gershuni2026clock}{2026a}) has a number of profiles exponential in the inverse error; three extensions of the scheme (Appendix~\ref{app:extensions}); and, for every $n\ge3$, games in which forbidding only the coalition of all players costs regret at least $1/n$, with the least grand-quit probability $1/(2^n-1)$ of exact equilibria, which attains the bound of \hyperlink{cite.gershuni2026watch}{Gershuni} (\hyperlink{cite.gershuni2026watch}{2026e}), Theorem~4, in the tables with $\lambda=1$, the weighted family for $n\ge4$, which lies outside the hypothesis of that theorem when $\lambda\ne1$ and forces a larger grand-quit probability when $\lambda>1$, the exact value $1/3$ for three players, and the rigidity of exact equilibria at the sharp value. It does not add the restricted model, the phenomenon that a support restriction can have a positive cost in a game with an exact equilibrium, the compression of every independent profile onto a finite clock with control of unrestricted best replies, computable bounds and finite certificates for the unrestricted infimum, the bound $1/(2^n-1)$ on what security inequalities can force in tables with $r_i(C\cup\{i\})=-r_i(C)$, the phenomenon of compulsory quitting by all players, or the payoff-summing method, which are in the works credited above.
+
+\section{Model and main result}\label{sec:model}
+
+Let $I=\{1,\ldots,n\}$. At each date, independently conditional on their own information, the players choose Quit or Wait; the first nonempty quitting set $J$ is terminal, and player $i$ receives $r_i(J)$. The payoff of perpetual Wait is $r_i(\emptyset)$. We subtract this constant from all of player $i$'s payoffs, including the payoff of perpetual Wait, and state results for rational normalized payoffs in $[-1,1]$ with $r_i(\emptyset)=0$. An initial shift and a common scale give this normalization for any bounded rational table; the shift leaves every regret unchanged, and the common scale divides every regret by the scale. Independence means that there is no common private seed and no public signal. Players may use arbitrary private memory and randomization.
+
+Let $\F\subseteq 2^I$ be nonempty and downward closed. A prescribed profile is \emph{allowed} when, at each date of the calendar, the set of players with positive prescribed quit probability belongs to $\F$. By independence and downward closure this is the same as requiring that every coalition that quits with positive conditional probability at that date belongs to $\F$. The requirement includes dates that honest play reaches with probability zero after a sure quit, because an unrestricted unilateral deviation may reach them; Appendix~\ref{app:extensions} treats the alternative convention that restricts only dates of positive honest reach. Deviations are not subject to $\F$. Write $V_i(p)$ for player $i$'s honest expected payoff and $B_i(p)$ for the supremum of $i$'s payoff over unilateral deviations, and let
+\[
+ \reg(p)=\max_i\big[B_i(p)-V_i(p)\big],\qquad
+ R_\F=\inf\{\reg(p):\ p\ \text{allowed}\}.
+\]
+Here $\reg(p)$ is the regret at the initial date only. No condition is imposed on conditional regret at later dates, whether or not they are reached by honest play. A profile with $\reg(p)=0$ is an exact Nash equilibrium of the undiscounted quitting game, and $R_\F$ is the infimum of this initial regret over all independent profiles whose prescribed quit probabilities have support in $\F$ at every date. The infimum need not be attained. The law of the terminal coalition includes an atom for perpetual Wait (``Never'').
+
+\begin{mainthm}[Additive approximation]\label{thm:algorithm}
+Fix $n$. There is an algorithm which, given a normalized rational payoff table, a nonempty downward-closed family $\F$ and a rational $0<a\le1$, runs in time polynomial in the input bit length and in $1/a$ and returns rationals $L,U$ and an allowed independent profile $p$ such that
+\[
+        0\le L\le R_\F\le U=\reg(p),\qquad U-L<a .
+\]
+The profile has $O(n^2/a)$ prescribed dates, followed by perpetual Wait. The same construction approximates in the sup norm the closure of the set of attainable tuples of honest and best-reply payoffs, and it can also track the honest probabilities of the terminal coalitions, without changing the conclusion for fixed $n$.
+\end{mainthm}
+
+\begin{remark}[Running time]\label{rem:time}
+With the constants of Section~\ref{sec:computation} the number of transitions of the dynamic program is at most of order $a^{-(5n+1)}$, up to factors depending only on $n$ and powers of $\log(n/a)$ (Remark~\ref{rem:time2}); each transition is exact rational arithmetic on numbers whose bit length is polynomial in $1/a$ and in the input bit length. For each fixed $n$ this is polynomial in $1/a$ and in the input bit length, but the degree grows linearly with $n$, and the bound is not polynomial when $n$ is part of the input. The constants were chosen for a short proof, not for computation: already for $n=2$ and $a=1$ the profile may have $K=15{,}372$ dates, the rate alphabet has $4{,}236$ points and the value grid has about $3.9\times10^{6}$ points per coordinate, so that the bound on the number of transitions is about $10^{37.8}$ (Section~\ref{sec:code}). Theorem~\ref{thm:algorithm} is a statement about computability in polynomial time for a fixed number of players; it is not proposed as a practical procedure. The number of dates cannot be reduced to $o(1/a)$ in general: in a three-player quitting game of \hyperlink{cite.atashbar2026cal}{Atashbar} (\hyperlink{cite.atashbar2026cal}{2026a}), Proposition~7.1, the unrestricted infimum is zero and every profile with $H$ dates has regret at least $1/(405H)$.
+\end{remark}
+
+\begin{corollary}\label{cor:certificate}
+If $R_\F>0$, then a run of the algorithm of Theorem~\ref{thm:algorithm} with any rational $a<R_\F$ returns $L>0$. This finite computation, which can be repeated in exact arithmetic, is a certificate that $R_\F>0$. The cost $R_\F-R_{2^I}$ can be enclosed to any additive precision, together with allowed profiles whose exact regrets are the upper ends of the two enclosures of $R_\F$ and of $R_{2^I}$. An interval that contains zero does not decide whether an infimum equals zero.
+\end{corollary}
+\begin{proof}
+If $a<R_\F$, then $L>U-a\ge R_\F-a>0$. For the difference, run the algorithm for $\F$ and for $2^I$ and subtract the endpoints in the appropriate order; the difference is nonnegative because $\F\subseteq 2^I$. The lower bound certifies the restricted infimum, not the unrestricted one unless $\F=2^I$.
+\end{proof}
+
+\begin{remark}[Existence of approximate equilibria]\label{rem:existence}
+Suppose that every finite quitting game has, for every $\varepsilon>0$, a uniform $\varepsilon$-equilibrium in independent behavioural strategies, as announced in \hyperlink{cite.gershuni2026exist}{Gershuni} (\hyperlink{cite.gershuni2026exist}{2026d}) and \hyperlink{cite.schiffner2026}{Schiffner} (\hyperlink{cite.schiffner2026}{2026}). Then $R_{2^I}=0$ for every game: for every fixed profile of strategies the expected average payoff over the first $T$ dates, with stage payoff $r(\emptyset)$ before absorption and $r(J)$ at and after absorption by $J$, converges, as $T\to\infty$, to the undiscounted payoff of this paper, so the uniform bound passes to the limit for every unilateral deviation. In that case the cost $R_\F-R_{2^I}$ in Corollary~\ref{cor:certificate} equals $R_\F$, and Theorem~\ref{thm:algorithm} is of interest for restricted families, for the explicit calendars and for the terminal law. No statement of this paper depends on these existence results.
+\end{remark}
+
+\section{Compression against every deviation}\label{sec:compress}
+
+\begin{lemma}[Private plans and truncation]\label{lem:trunc}
+Every independent profile is payoff-equivalent, also for all unilateral deviations, to independent planned first-quit dates $D_i\in\N\cup\{\infty\}$. Best replies are suprema over deterministic dates in $\N\cup\{\infty\}$. Replacing all planned dates after $T$ by $\infty$ changes the honest law and all best-reply payoffs by amounts that tend to zero as $T\to\infty$.
+\end{lemma}
+\begin{proof}
+Feed the only possible live history to each private plan until its first prescribed quit. The resulting dates are independent, and the products of the hazards recover their laws. The same representation holds for any unilateral plan, whose payoff is an average of payoffs of deterministic dates. Before any fixed deterministic deviation, the conditional private histories of the opponents are exactly those induced by their original plans along survival. For $U\subseteq I$ put $S_U(t)=\Prb(\min_{j\in U}D_j>t)$, with $S_\emptyset=1$, and let $S_U(\infty)$ be the probability that no player of $U$ ever plans to quit. Couple each player's original and truncated dates. For honest play the terminal law can differ only on the event $T<\min_{j\in I}D_j<\infty$. For a fixed date of the deviating player $i$, including Never, the corresponding event concerns the opponents' minimum, and its probability is $S_{I\setminus\{i\}}(T)-S_{I\setminus\{i\}}(\infty)$, whatever the date. Multiply by two for the payoff error and take suprema. The truncated tail is perpetual Wait, whose support $\emptyset$ belongs to $\F$.
+\end{proof}
+
+\begin{lemma}[Support-preserving compression]\label{lem:compress}
+Let $0<\theta\le1$. A finite calendar followed by perpetual Wait can be replaced by one with at most
+\[
+ K=\left\lceil (2n+1)((n+1)/\theta+2)+2\right\rceil
+\]
+dates followed by perpetual Wait. The replacement is allowed whenever the original is, changes the honest terminal law by at most $32\theta$ in total variation, each honest payoff by at most $64\theta$, and each unrestricted best-reply payoff by at most $72\theta$.
+\end{lemma}
+\begin{proof}
+Use the $n+1$ sets $I$ and $I\setminus\{i\}$, $i\in I$, allowing repeats. Set $D(t)=\sum_U[1-\sqrt{S_U(t)}]$, where $S_U(t)$ is the probability that no player of $U$ has quit by the end of date $t$. Its total increase is at most $n+1$. Keep every date whose increment exceeds $\theta$ unchanged. Split the runs of dates between kept dates greedily: close a chunk as soon as its increase reaches $\theta$, with at most one shorter residual chunk per run. Every chunk has increase less than $2\theta$. There are fewer than $(n+1)/\theta$ kept dates and at most $2(n+1)/\theta+2$ chunks, including chunks of dates at which nobody may quit.
+
+In a chunk $C$ let $A_i=1-\prod_{t\in C}(1-p_{it})$. Replace the chunk by at most $n$ successive dates; at the date of player $i$, used only if $A_i>0$, player $i$ quits with probability $A_i$ and the others wait; the dates are ordered by player index. If all $A_i$ vanish, keep one date of perpetual-Wait type. Every singleton used is allowed by downward closure, since $A_i>0$ means that $i$ had a positive rate at an allowed date. For every set $U$ the survival into and out of the chunk is unchanged. Without restriction one may instead use one date with rates $(A_i)_i$, which gives a calendar with $O(n/\theta)$ dates.
+
+To compare the two calendars on a chunk for a fixed set $U$, couple each player's indicator of an attempt in the chunk, independently across players. Zero attempts preserve survival, and one attempt preserves the quitting coalition. Let $S$ and $S'$ be the survival of $U$ before and after the chunk, and suppose $S>0$. The conditional probability of some attempt is $q=1-S'/S$. If $q\le1/2$, the sum of the attempt probabilities is at most $-\log(1-q)\le2q$, so two or more attempts have probability at most $2q^2$; if $q>1/2$, the bound $1\le4q^2$ suffices. Hence the unconditional probability of a mismatch is at most
+\[
+ 4(S-S')^2/S\ \le\ 16(\sqrt S-\sqrt{S'})^2.
+\]
+For $S=0$ the contribution is zero. The decreases of $\sqrt{S}$ sum to at most one for each set, and on a chunk each decrease is less than $2\theta$. Summing gives at most $32\theta$; kept dates contribute nothing. This proves the bound on the law and, since payoffs lie in $[-1,1]$, the bound on honest payoffs.
+
+For a deterministic deviation that quits inside a replaced chunk, map its date to any date of the corresponding chunk of the other calendar, in each direction. Before that chunk only the opponents' first attempt matters, so the error before the chunk is at most $64\theta$, by the bound just proved for the set $I\setminus\{i\}$. If no opponent attempts inside the chunk, both calendars pay the deviator's own singleton payoff. Otherwise the error has absolute expectation at most $2(S-S')\le4(\sqrt S-\sqrt{S'})\le8\theta$, with $S$ the survival of the opponents. At kept dates and in the perpetual-Wait tail, map a date to the same date or tail position; Never is mapped to Never. Now take suprema in both directions. No support restriction was imposed on the deviation.
+\end{proof}
+
+\paragraph{Earlier work.} The scheme of keeping dates of large increment and merging the others greedily into chunks is that of the compression of Part~7 (\hyperlink{cite.atashbar2026g}{Atashbar}, \hyperlink{cite.atashbar2026g}{2026c}), Section~8, whose ledger is the total quit mass, and compressions of every independent profile onto a finite clock are in the notes of \hyperlink{cite.gershuni2026clock}{Gershuni} (\hyperlink{cite.gershuni2026clock}{2026a}). The inequality $(x-x')/\sqrt x\le2(\sqrt x-\sqrt{x'})$ with a telescoping sum of square roots is used in the same way in \hyperlink{cite.atashbar2026cal}{Atashbar} (\hyperlink{cite.atashbar2026cal}{2026a}), Section~5. The midpoint quantile approximation of \hyperlink{cite.gershuni2026clock}{Gershuni} (\hyperlink{cite.gershuni2026clock}{2026a}) moves each player's quits only to dates at which that player already quits with positive probability, and its common clock keeps simultaneous quits, so it also keeps every downward-closed restriction, with errors of order $n/K$ for $K$ atoms per player (Section~\ref{sec:lit}). Lemma~\ref{lem:compress} uses a different ledger, over the $n+1$ sets $I$ and $I\setminus\{i\}$, which controls honest play and every unrestricted deviation at once, and replaces merged dates by single-player dates; the running time polynomial in $1/a$ in Theorem~\ref{thm:algorithm} comes from the rounded dynamic program of Section~\ref{sec:computation}.
+
+\section{Exact finite calculation}\label{sec:computation}
+
+For a product $p$ of quit probabilities define $s=\prod_i(1-p_i)$ and $s_{-i}=\prod_{j\ne i}(1-p_j)$. Let $g_i(p)$ be the unconditional cash of player $i$ from absorption at this date under honest play, $g_i^W(p)$ the same cash if $i$ waits, and $q_i(p)$ the cash if $i$ quits. They are explicit multilinear sums over the actual coalitions; the all-Wait event contributes no cash at this date. The one-date backward map on the tuple $(V,B)$ of honest and best-reply payoffs is
+\begin{equation}\label{eq:bellman}
+ \mathcal T_p(V,B)_i
+   =\big(g_i+s V_i,\;\max\{q_i,\,g_i^W+s_{-i}B_i\}\big).
+\end{equation}
+The continuation box is $[-1,1]^{2n}$, and the map is nonexpansive in the sup norm. The correct base is $(0,(\max\{0,r_i(\{i\})\})_i)$: when all opponents wait forever, a deviator may choose its own singleton payoff or Never.
+
+\begin{proof}[Proof of Theorem~\ref{thm:algorithm}]
+Set $\theta=a/1024$, let $K$ be the integer of Lemma~\ref{lem:compress}, and choose
+\[
+ \mu=\frac{a}{128n},\quad \zeta=\frac{a}{512n(K+1)},\quad
+ h=\frac1{\lceil128(K+1)/a\rceil}.
+\]
+Use the rate alphabet consisting of $0$, $1$ and the powers $(1-\mu)^j$ that are at least $\zeta$; let $m$ be the smallest positive point. These rational powers have bit length polynomial in $1/a$ and in the bit length of $a$. Round each positive rate $p_i$ down to the largest alphabet point not exceeding it, and up to $m$ if $p_i<m$; keep zero rates at zero. If $m\le p_i<1$, then $(1-\mu)^{j+1}\le p_i<(1-\mu)^j$ for some $j\ge0$ and $\widehat p_i\ge(1-\mu)p_i$, so $0\le p_i-\widehat p_i\le\mu p_i$. If $p_i<m$, then $|p_i-\widehat p_i|<m<\zeta/(1-\mu)\le2\zeta$. Hence $|p_i-\widehat p_i|\le\mu p_i+3\zeta$, the positive support is unchanged, the rate $1$ is kept, and no rate below $1$ is rounded to $1$.
+
+Couple the rounded and the original calendar by common independent uniform variables. For a fixed set $U$, the probability of a first divergence at date $t$ is at most $S_U(t-1)\sum_{i\in U}(\mu p_{it}+3\zeta)$. Since $\sum_{i\in U}p_{it}\le n\big[1-\prod_{i\in U}(1-p_{it})\big]$, the terms with $\mu$ sum to at most $n\mu\sum_t\big[S_U(t-1)-S_U(t)\big]\le n\mu$, and the terms with $\zeta$ sum to at most $3nK\zeta$, as there are at most $K$ dates. For honest play take $U=I$: the probability of a first divergence is at most $n\mu+3nK\zeta$. For a deterministic deviation of player $i$ to a date $d$, or to Never, take $U=I\setminus\{i\}$ and sum over $t\le d$; the date $d$ itself is included in the same sum, so the probability that the two calendars give different outcomes is again at most $n\mu+3nK\zeta$. Since payoffs lie in $[-1,1]$, every honest payoff and every best-reply payoff moves by at most $2n\mu+6nK\zeta\le4n\mu+6n(K+1)\zeta$, and the honest terminal law moves by at most $n\mu+3nK\zeta$ in total variation.
+
+Start with the base of \eqref{eq:bellman}, rounded to the grid. At each layer prepend one product of alphabet rates with support in $\F$, apply \eqref{eq:bellman} to the stored centres of the layer, and round each coordinate to a centre of mesh $h$. Remove duplicate centres and keep, for each centre, one predecessor and one product. Keep layers $0,\ldots,K$. Every stored path is an allowed calendar. Since \eqref{eq:bellman} is nonexpansive, both the rounded trace of any alphabet calendar and the exact evaluation of any stored path differ from their centres by at most $(K+1)h$. This does not require that two paths with the same rounded centre have the same exact continuation values.
+
+By Lemma~\ref{lem:trunc} choose a finite truncation whose tuple error is at most $a/16$; this cutoff need not be computed from the input. Compression, rounding of rates and rounding of values put every attainable tuple within
+\[
+  a/16+72\theta+4n\mu+6n(K+1)\zeta+(K+1)h\ =\ \tfrac{188}{1024}\,a\ <\ a/4
+\]
+of a centre. Conversely every centre is within $(K+1)h\le a/128$ of an attainable tuple. The regret is $2$-Lipschitz on the space of tuples in the sup norm. Thus if $\widehat r$ is the least regret of a centre, $L=\max\{0,\widehat r-a/2\}$ is a lower bound for the regret of every allowed profile, and not only of the profiles in the search. Let $U$ be the exact regret of the stored calendar of a minimizing centre, followed by perpetual Wait; then $U\le\widehat r+a/64$ and $U-L<a$.
+
+The alphabet has $O(\mu^{-1}\log(1/\zeta))$ points. At most $K|\text{alphabet}|^n(1+2/h)^{2n}$ transitions are needed. The bit complexity of one step, and of the exact evaluation of a path of length $K$, is polynomial in the input bit length and in the stated bounds. Adding one coordinate for each honest terminal coalition, including Never, keeps the map nonexpansive and the dimension finite for fixed $n$; the law coordinates satisfy the same recursion with base $\one_{\{J=\emptyset\}}$, and their errors are no larger than the bounds just proved. The scheme is additive, not multiplicative.
+\end{proof}
+
+\begin{remark}[Size of the computation]\label{rem:time2}
+With the constants above, $K=O(n^2/a)$, the alphabet has $O\big((n/a)\log(n/a)\big)$ points and the value grid has $O(n^2/a^2)$ points per coordinate. The number of transitions is therefore at most of order $a^{-(5n+1)}$ up to factors depending only on $n$ and powers of $\log(n/a)$. For $n=2$ and $a=1$: $K=15{,}372$, the alphabet has $4{,}236$ points, $1/h=1{,}967{,}744$, and the bound on the number of transitions is about $10^{37.8}$. For $n=1,\dots,4$ the slope of the logarithm of the bound against $\log(1/a)$, between $a=10^{-3}$ and $a=10^{-4}$, is $6.06$, $11.12$, $16.18$ and $21.23$, close to $5n+1$. These numbers are computed by the program \nolinkurl{check_scheme_sizes.py} (Section~\ref{sec:code}).
+\end{remark}
+
+\section{The cost of forbidding the coalition of all players}\label{sec:gap}
+
+In this section we state payoff bounds in the units of the constructed table. If all payoffs are divided by a common positive scale, every regret bound is divided by that scale, while probabilities of outcomes are unchanged. We write $P_I$ for the honest probability that all $n$ players quit together (the \emph{grand quit}) and $P_\infty$ for the honest probability of Never.
+
+\begin{mainthm}[Grand-coalition quitting]\label{thm:grand}
+For each $n\ge3$ there is a rational quitting game with strictly positive terminal payoffs, payoff zero for Never, and no pure equilibrium, with the following properties. It has an exact independent stationary Nash equilibrium. Every independent profile has
+\begin{equation}\label{eq:grand}
+ \reg(p)\ \ge\ \frac{1-(2^n-1)P_I+(nC-1)P_\infty}{n},
+\end{equation}
+where $C>1$ is a rational constant of the payoff table (the centring constant of Appendix~\ref{app:grand-family}). The least grand-quit probability among exact equilibria is $1/(2^n-1)$, attained by the stationary equilibrium.
+
+For each $n\ge4$ and rational $\lambda>0$ there is a weighted version, with $\lambda=1$ giving the game above, in which $2^n-1$ in \eqref{eq:grand} is replaced by $1/\alpha_\lambda$, where $\alpha_\lambda=\lambda^n/((1+\lambda)^n-1)$, and the least grand-quit probability among exact equilibria is $\alpha_\lambda$. In this weighted table no exact equilibrium has a date of positive reach at which some player quits with probability one. Moreover $\alpha_\lambda\to1$ as $\lambda\to\infty$; the largest absolute payoff of the table is at least $\lambda^{n-2}/(n-1)$, and of this order when $C$ is chosen of the order of the largest absolute centred entry, so after the normalization of Section~\ref{sec:model} the bound of Corollary~\ref{cor:supportcost} tends to zero as $\lambda\to\infty$.
+\end{mainthm}
+
+By \eqref{eq:grand} and its weighted form, every $\varepsilon$-equilibrium, in the units of the table, has $P_I\ge\alpha_\lambda(1-n\varepsilon)$; so ``arbitrarily close to one'' refers to the least grand-quit probability of exact equilibria and to its limit for approximate equilibria as $\varepsilon\to0$, for a fixed table.
+
+\begin{corollary}[Positive support cost]\label{cor:supportcost}
+Consider a game of Theorem~\ref{thm:grand}, normalized as in Section~\ref{sec:model} by the common scale $s>0$, the largest absolute original payoff. Then $R_{2^I}=0$, and for every nonempty downward-closed family $\F$ with $I\notin\F$,
+\[
+ R_\F\ \ge\ \frac1{ns}.
+\]
+In the units of the table the bound reads $R_\F\ge1/n$. For the three-player table it is the value of $R_\F$ whenever $\F$ contains the singletons; for $n\ge4$ it is not asserted to be the value.
+\end{corollary}
+\begin{proof}
+The exact stationary equilibrium is allowed for $\F=2^I$ and has regret zero. Let $p$ be allowed for $\F$. At every date some prescribed rate is zero, so by independence the grand coalition quits at that date with probability zero; summing over dates, $P_I=0$. By \eqref{eq:grand}, or its weighted form, $\reg(p)\ge(1+(nC-1)P_\infty)/n\ge1/n$ in the units of the table. Regret is unchanged by the shift that makes the Never payoff zero and is divided by $s$ under the scaling.
+
+For the three-player table of Appendix~\ref{app:grand-family}, consider the calendar of period three in which $A_1$ quits alone with probability $e$, then $A_2$ alone with probability $e$, then $B$ alone with probability $10e$. There is no joint quitting, and the hazards of the three singletons are in the proportions $1:1:10$; the singleton mixture $(1/12,1/12,5/6)$ pays $-1/3$ to every player in centred units, so each honest payoff is $-1/3+O(e)$. Against these periodic opponents a deviation either quits at some date of the first period, with payoff $O(e)$, since every cash flow and every quit payoff at a date of the first period is $O(e)$, or waits forever, with payoff $-4/11+O(e)$ for an $A$ player (the other two singletons in the proportion $1:10$ up to $O(e)$) and $-2$ for $B$; a quit at a later period is a convex combination of a quit in the first period and waiting forever. Hence $\max_iB_i=O(e)$, the regret is $1/3+O(e)$, and $R_\F=1/3$ for every $\F$ that contains the singletons and not $I$. In exact arithmetic the regret of this calendar is $0.3391615\ldots$ at $e=10^{-3}$, $0.3333916\ldots$ at $e=10^{-5}$ and $0.3333339\ldots$ at $e=10^{-7}$ (Section~\ref{sec:code}).
+\end{proof}
+
+\begin{remark}[Limits of the construction]\label{rem:grandlimits}
+For $n\ge4$ and fixed $\lambda$ the stationary equilibrium is fully interior but very close to a face on which the $A$ players quit for sure: for $n=4$, $\lambda=1$ and $\zeta=3/10192$, the value used in the programs, each $A$ player quits with probability $1-9.8\cdot10^{-5}$ at every date (Section~\ref{sec:code}); a smaller $\zeta$ moves this probability closer to one. The approach of the required grand-quit probability $\alpha_\lambda$ to one holds for $n\ge4$; for $n=3$ only $\lambda=1$ is constructed. As $\lambda\to\infty$ the bound $1/n$ stays fixed in the units of the table while the payoff range grows at least like $\lambda^{n-2}/(n-1)$; in normalized units the bound tends to zero. The bound of Corollary~\ref{cor:supportcost} does not give a positive \emph{unrestricted} regret.
+\end{remark}
+
+The proof of Theorem~\ref{thm:grand}, the payoff tables and further properties (regularity of the stationary equilibrium, rigidity of exact equilibria at the sharp value, interior grand mass) are in Appendix~\ref{app:grand-family}. The lower bound \eqref{eq:grand} combines two elementary facts: every player can secure centred payoff zero, and every proper nonempty coalition has centred total $-1$. The second step is the accounting bound of Part~9 (\hyperlink{cite.atashbar2026i}{Atashbar}, \hyperlink{cite.atashbar2026i}{2026b}), Lemma~3.4 (with the coalition $I$), and the combination of a security level with that bound is its payoff test, Proposition~7.1. Part~9 also gives games with an exact stationary equilibrium in which every profile of small regret has joint quitting bounded below (its Theorem~4, parts (1) and (4), and Proposition~8.2); restricting those games to at most one quitter per date therefore already has a positive regret floor, and \hyperlink{cite.gershuni2026forbid}{Gershuni} (\hyperlink{cite.gershuni2026forbid}{2026b}) gives a four-player game with an exact equilibrium in which every calendar with one possible quitter per date has regret at least $1/3$. Compulsory quitting by all four players in games with exact equilibria, proved by summing payoffs against a security level, is in \hyperlink{cite.gershuni2026grand}{Gershuni} (\hyperlink{cite.gershuni2026grand}{2026c}). For tables with $r_i(C\cup\{i\})=-r_i(C)$ for every nonempty set $C$ of opponents of $i$ and $r_i(\{i\})\ge0$, which include our centred tables with $\lambda=1$, \hyperlink{cite.gershuni2026watch}{Gershuni} (\hyperlink{cite.gershuni2026watch}{2026e}), Theorem~4, shows that the uniform law on the $2^n-1$ nonempty coalitions satisfies every security inequality, so that these inequalities alone force probability at most $1/(2^n-1)$ on any coalition. What is added here is that the restriction removes only the coalition of all players, for every $n\ge3$; that in the constructed tables with $\lambda=1$ every exact equilibrium gives the coalition of all players probability at least $1/(2^n-1)$, so that this bound is attained, with equality at an exact stationary equilibrium, and that \eqref{eq:grand} holds for every independent profile, including perpetual continuation; and that the weighted tables, in which $r_i(S\cup\{i\})=-r_i(S)/\lambda$, lie outside the hypothesis of that theorem when $\lambda\ne1$ and require the larger probability $\alpha_\lambda$ when $\lambda>1$, close to one for large $\lambda$.
+
+The bound \eqref{eq:grand} differs from the failure of a search over stationary or low-period profiles: it holds for every independent profile, periodic or not. Appendices~\ref{app:periodic-return} and~\ref{app:material-coactivity} give two four-player examples of a related kind, in which joint quitting enters approximate equilibria in a different way; they are not used here.
+
+\section{The programs}\label{sec:code}
+
+The theorems rest on the written proofs. The programs implement the approximation scheme, test the steps of its proof on examples, and check the tables, exact equilibria and numerical statements of Section~\ref{sec:gap} and of the appendices. They use only the Python standard library, and all decisions are exact comparisons of rational numbers (Python fractions); square roots are used, as $60$-digit decimals, only to choose the chunks of the compression. The programs are in the folder \texttt{code} of the repository named in Section~\ref{sec:how}, with their saved outputs. In the programs players are numbered from $0$.
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+\item \nolinkurl{regret_scheme.py} is a reference implementation of the scheme of Theorem~\ref{thm:algorithm} for the convention of the main text, with the constants of Section~\ref{sec:computation}: the rate alphabet, the rounded dynamic program with the map \eqref{eq:bellman}, the lower end $L$ and the exact regret $U$ of the returned calendar. With these constants it completes only very small controls: on the two-player table in \nolinkurl{example_game.json}, where only the empty mask is allowed and $R_\F=3/4$, it returns $[1/4,3/4]$, $[1/2,3/4]$ and $[5/8,3/4]$ at the tolerances $1$, $1/2$ and $1/4$. For any family with a nonempty mask it exceeds its default budget of $100{,}000$ transitions. The validity of $L$ rests on the theorem; the program does not test it.
+\item \nolinkurl{check_algorithm.py} checks, on random tables and calendars of five dates, that the backward evaluation of the scheme equals a direct enumeration of the honest law and of every deterministic quit date and Never, and, on a two-player table with rates $0$, $1$, $1/2$, four layers and mesh $1/128$, that the dynamic program agrees with exhaustive search within $2(K+1)h$. Its second part, a test of a simpler compression with $\theta=1/32$, cannot fail, since its bounds $9/4$ and $1$ exceed the largest possible changes; it only checks that the new dates have one active player each.
+\item \nolinkurl{check_compression.py} tests Lemma~\ref{lem:compress} as written on $72$ calendars ($n=2,3$; $\theta=1/16,1/32,1/64$), including calendars with a single possible quitter per date, a sure quit inside the calendar and payoffs that reward quitting together; all bounds hold, and the largest ratios to $\theta$ are $0.22$ (law), $0.25$ (honest payoffs) and $0.32$ (best replies), far below $32$, $64$ and $72$. It also checks the map \eqref{eq:bellman} against enumeration on $180$ calendars, and the rounding rule of Section~\ref{sec:computation}: rounding down obeys $|p-\widehat p|\le\mu p+3\zeta$ on $20{,}000$ rates, while rounding up violates it $653$ times.
+\item \nolinkurl{check_scheme_sizes.py} computes the sizes of Remarks~\ref{rem:time} and~\ref{rem:time2}.
+\item \nolinkurl{check_grand_coalition.py} checks the tables of Appendix~\ref{app:grand-family}: for $n=3$ the totals, the security probability, the zero payoffs at $(4/5,4/5,8/37)$, the grand-quit probability $1/7$, the Jacobian with determinant $-256/29$ and the equilibrium with a sure quitter $(1,2/3,2/9)$; for $n=4,5,6$ and $\lambda=1/3,1,2,40$ the recursion for $x_k$, the choice of $\zeta$, the identities of the table and of the change of odds, and the sharp grand-quit probability at the root as a polynomial identity. At a rational approximation of the root (bisection to $200$ binary digits) it evaluates the exact regret of the stationary product, which is below $10^{-30}$ in every case, and prints the quit probabilities, for instance $1-9.8\cdot10^{-5}$ for the $A$ players at $n=4$, $\lambda=1$.
+\item \nolinkurl{check_periodic_calendars.py} checks the rational numbers of Appendix~\ref{app:periodic-return}: $\det R=3196$ and the solution $(179,259,124,31)/188$, the principal systems, the boundary point with $F_2=3196/3125$, the endpoint tests and derivative bounds of the strip, and the brackets of the equation (P4).
+\item \nolinkurl{check_periodic_regret.py} evaluates the exact regret of periodic calendars. For the three-player table it gives the regret of the singleton calendars in the proof of Corollary~\ref{cor:supportcost} for $e=10^{-1},\dots,10^{-7}$, all above $1/3$ and below $1/3+6e$ for $e\le10^{-3}$. For the matrix of Appendix~\ref{app:periodic-return} it computes both calendars of period two at rational approximations of their rates and finds exact regret below $10^{-31}$ from both phases, the stated supports and positive probability of both triples only in the second calendar.
+\item \nolinkurl{check_independently.py} recomputes the main finite claims by different methods: forward evaluation of calendars, closed forms for stationary products, and lower bounds by an exact finite minimax. It confirms the interval for \nolinkurl{example_game.json}, the stationary equilibrium of the three-player table with regret $0$ and grand-quit probability $1/7$, the lower bound $1/3$ for every family without the grand coalition, inequality \eqref{eq:grand} on $300$ random calendars, and the weighted equilibria for $n=4$, $\lambda=1$ and $40$ at approximations of the root.
+\end{itemize}
+No program supports Lemma~\ref{lem:trunc}, Lemma~\ref{lem:compress} in general, the error budget of Theorem~\ref{thm:algorithm}, its running time, the lower end $L$ of the scheme, Corollary~\ref{cor:certificate}, the extensions of Appendix~\ref{app:extensions}, the bound \eqref{eq:grand} against all profiles, the exclusion of sure quitters, the persistence, rigidity and interior-mass statements of Appendix~\ref{app:grand-family}, the stationary floor, persistence and degree argument of Appendix~\ref{app:periodic-return}, or Proposition~\ref{prop:material}; these are proved in the text.
+
+\section{What is not claimed}\label{sec:limits}
+
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+\item All results concern initial Nash regret against unilateral deviations, with independent private randomization; correlation devices and public signals are not considered. No condition is imposed at later dates.
+\item Theorem~\ref{thm:algorithm} is for a fixed number of players. Its dynamic program makes at most of order $a^{-(5n+1)}$ transitions, up to factors depending on $n$ and powers of $\log(n/a)$, each of cost polynomial in $1/a$ and in the input bit length; the running time is not polynomial when $n$ is part of the input, and the constants make the scheme impractical: the reference implementation completes only controls in which only the empty mask is allowed. The theorem is a statement about computability.
+\item The scheme approximates an infimum to a given additive error. It does not decide whether an infimum equals zero, it does not show that an infimum is attained, and it does not establish the existence of approximate equilibria. The unrestricted half of Corollary~\ref{cor:certificate} would be trivial if the recently announced existence results of \hyperlink{cite.gershuni2026exist}{Gershuni} (\hyperlink{cite.gershuni2026exist}{2026d}) and \hyperlink{cite.schiffner2026}{Schiffner} (\hyperlink{cite.schiffner2026}{2026}) hold (Remark~\ref{rem:existence}); we have not verified them, and nothing here depends on them.
+\item The extension to deterministic continuing paths (Appendix~\ref{app:extensions}) assumes one absorbing action per player and state, and covers neither endogenous continuing actions nor stochastic transitions. Restrictions on the order of dates or minimum positive hazards are not covered.
+\item Theorem~\ref{thm:grand} concerns the constructed tables only. For $n\ge4$ the bound $1/n$ of Corollary~\ref{cor:supportcost} is not claimed to be the value of $R_\F$; for $n=3$ it is the value, approached by singleton calendars and not shown to be attained. The approach of the required grand-quit probability to one holds only for $n\ge4$, and in normalized units the bound then tends to zero. The stationary equilibria for $n\ge4$ are very close to a face on which the $A$ players quit for sure. The persistence statements under payoff perturbations are given in outline.
+\item The stationary regret floor of Appendix~\ref{app:periodic-return} and the constants of Proposition~\ref{prop:material} are obtained by compactness and are not computed. Proposition~\ref{prop:material} gives no equilibrium.
+\item The results have not yet been peer reviewed.
+\end{itemize}
+
+\section{How this work was carried out}\label{sec:how}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Claude Fable~5.2 (Anthropic) and Astra~6.2 (OpenAI), inside his own AI modeling tool, Economic Modeling Studio (``The Studio''), \url{https://github.com/tatashbar/Economic-Modeling-Studio}, under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the AI systems were used to derive and check the proofs, to write the programs, to run the computations and to draft the text. The author has read the statements of the results and followed the overall structure of the proofs, but has not checked every argument line by line. The line-by-line verification was delegated to separate AI-assisted checks of the arguments, with corrections where needed. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} Theorems~\ref{thm:algorithm} and~\ref{thm:grand} and all lemmas, corollaries and propositions are proved in the text: Theorem~\ref{thm:algorithm} in Sections~\ref{sec:compress} and~\ref{sec:computation}, with Corollary~\ref{cor:certificate} in Section~\ref{sec:model}; the extensions in Appendix~\ref{app:extensions}; Theorem~\ref{thm:grand} and Corollary~\ref{cor:supportcost} in Section~\ref{sec:gap} and Appendix~\ref{app:grand-family}; the two further examples in Appendices~\ref{app:periodic-return} and~\ref{app:material-coactivity}. The proofs contain no computer-assisted step. The persistence statements of Appendix~\ref{app:grand-family} and the passage from currents to paths in Appendix~\ref{app:material-coactivity} are given in outline. Programs check, in exact rational arithmetic, the steps of the scheme on examples, the stated tables and identities, the exact equilibria at rational approximations of algebraic roots, and the stated regrets of explicit calendars. Quoted and not proved here: the results of the works discussed in Section~\ref{sec:lit}, among them the statements of the notes of E.~Gershuni, whose proofs we have not verified, the existence results of Remark~\ref{rem:existence}, which are used in no proof, and the superposition principle used in Appendix~\ref{app:material-coactivity}; the results of the earlier parts of this series that we use are credited where they are used. There is no conjecture.
+
+\textbf{Limits:} The limits are listed in Section~\ref{sec:limits}. In short: initial regret and independent randomization only; the scheme is for a fixed number of players, with a degree that grows with $n$ and constants that make it impractical; it does not decide whether an infimum is zero; the grand-coalition results concern the constructed tables, the bound $1/n$ is the value only for $n=3$, and in normalized units the weighted bound tends to zero; several constants come from compactness.
+
+{\sloppy\textbf{Programs and saved outputs:} The programs are written in Python and are at \url{https://github.com/tatashbar/quitting-games-restricted-supports}, in the folder \texttt{code}, with the data file \nolinkurl{example_game.json}. The file \texttt{code/README.md} gives the command of each program, the statement that it supports and the last line that it prints. The saved output of each program is in the folder \texttt{code/outputs}. Section~\ref{sec:code} describes what each program checks.\par}
+
+\appendix
+
+\section{Three extensions of the approximation scheme}\label{app:extensions}
+
+\subsection{Families that are not downward closed}
+Let $\mathcal G$ be a nonempty family of masks and $\downarrow\mathcal G$ its downward closure; $\emptyset\notin\mathcal G$ is possible. The closures of the sets of attainable tuples for $\mathcal G$ and for $\downarrow\mathcal G$ agree. One inclusion follows from $\mathcal G\subseteq\downarrow\mathcal G$. For the other, at every prescribed date choose a fixed set of $\mathcal G$ containing the old mask, keep the existing rates, and give the added coordinates positive rates whose sum over all dates and coordinates is at most $\eta$. Coupling through one uniform variable per date and player, the probability of an additional quit is at most $\eta$, under honest play and against every deterministic date of a deviator. Thus the law changes by at most $\eta$, and honest and best-reply payoffs by at most $2\eta$. Hence $R_{\mathcal G}=R_{\downarrow\mathcal G}$, and the bounds of Theorem~\ref{thm:algorithm} for $\downarrow\mathcal G$ are valid for $\mathcal G$. The returned profile obeys $\downarrow\mathcal G$; a profile obeying $\mathcal G$ itself is obtained by the perturbation above, with regret at most $U+4\eta$, and when $\emptyset\notin\mathcal G$ it has a nonzero summable tail instead of a finite calendar followed by perpetual Wait. Restrictions on the order of dates or minimum positive hazards are not covered.
+
+\subsection{Deterministic continuing paths}
+A related unrestricted game can have finitely many live states, with exactly one continuing pure action tuple in each state and a deterministic successor following that tuple. We assume that at each live state every player has exactly two actions, the continuing one and one absorbing one. (With several absorbing actions per player the honest split of each player's quit probability among them, and the deviator's choice among them, would have to be carried through the compression and the rounding; we do not do this here.) Every tuple other than the continuing one absorbs with its terminal payoff or a bounded law of marks. From a fixed initial state the live history, conditional on no absorption, follows a deterministic transient path and then a finite cycle. The payoff of Never can be the deterministic long-run payoff of the cycle, or another specified convention. At a reached state call the continuing action of each player Wait.
+
+Truncate at a cycle boundary after the transient, and run the proof of Lemma~\ref{lem:compress} on complete traversals of the cycle. Keep the traversals of large increment and the transient. In a replaced chunk, for each player $i$ and phase $r$ of the cycle keep $A_{ir}$, the probability that $i$'s first intended quit within the chunk has phase $r$. In one traversal give that player hazard $A_{ir}/(1-\sum_{s<r}A_{is})$ at phase $r$ when the denominator is positive; otherwise the relevant own history has probability zero. Couple the intended phase labels of the original and the compressed blocks. A single intended quitter then keeps the phase and the law of terminal marks, and several intended quitters have the same collision bound as before. Map a deviation date inside a block to a date of the same phase in the other block. Hence the approximation again preserves the honest and deviation payoff distributions up to the stated error. The exact backward search is tagged by the phase; its base on the cycle is the Never payoff for honest play and, for a deviator's best reply, the maximum of the Never payoff and all singleton payoffs at the phases of the cycle. The proof yields an additive scheme for fixed player count and fixed cycle length. It does not cover endogenous continuing actions or stochastic transitions between continuing states.
+
+\subsection{Restricting only dates of positive honest reach}
+The main result constrains the entire calendar; it never assumes that a continuation after a sure quit can be modified without effect. If instead only the dates of positive \emph{honest} reach are restricted, the same approximation conclusion holds for that infimum. Keep the first date at which some prescribed probability equals one, if such a date survives truncation; this date itself is restricted. Dates after it are unrestricted, even when some unilateral deviation can reach them. Apply the same compression on either side of this additional kept date. The extra split adds at most $2n+1$ dates and uses the same accounting of survival probabilities. A kept restricted date never changes its support. Before this date every rate is below one, so every replacement singleton rate $1-\prod_t(1-p_{it})$ is below one as well. The rounding rule of the proof of Theorem~\ref{thm:algorithm} keeps the rate $1$ and never rounds a rate below one to $1$, so sure and nonsure coordinates are preserved. The dynamic program has two modes: before a sure date only allowed products may be played, and the next date is unrestricted exactly when the chosen product has a sure quitter; in the unrestricted mode all products are allowed. Both modes permit the perpetual-Wait tail, and the backward search carries the mode with the rounded tuple. Deviations are unrestricted in both modes and are still evaluated by \eqref{eq:bellman}. The reference implementation (Section~\ref{sec:code}) uses the convention of the main text.
+
+\section{Sharp grand-coalition forcing}\label{app:grand-family}
+
+A quitting game has a single live history at any date: every earlier player has continued. At the first date with a nonempty quitting set \(S\), the terminal payoff is \(R(S)\). In the construction below the payoff of Never is zero. We work with centred payoffs \(r(S)=R(S)-C\mathbf 1\), so that the centred payoff of Never is \(-C\mathbf 1\); the constant \(C>1\) is a rational number larger than the absolute value of every centred terminal entry. Thus all terminal payoffs of the original table are strictly positive, and regrets are the same in centred and original units. All randomization below is independent and private. The security and best-reply arguments apply to arbitrary history-dependent unilateral deviations. Theorem~\ref{thm:grand} follows from the results of this appendix: the table of Section~\ref{app:grand-three} for \(n=3\), and the weighted table of Section~\ref{app:grand-weighted} with \(\lambda=1\) for \(n\ge4\), and with general \(\lambda\) for the weighted version.
+
+\paragraph{Results.}
+For every \(n\ge 4\) and rational \(\lambda>0\) we construct a rational table in which no exact equilibrium has a sure quitter at a date of positive reach, and which has a regular, fully interior stationary equilibrium. Let \(P_N\) and \(P_\infty\) denote the probabilities of grand-coalition quitting and of Never. Every independent \(\varepsilon\)-equilibrium satisfies
+\begin{equation}
+ \frac{(1+\lambda)^n-1}{\lambda^n}\,P_N
+ \ \ge\ 1-n\varepsilon+(nC-1)P_\infty .
+ \label{eq:grand-bound}
+\end{equation}
+The stationary equilibrium attains equality at \(\varepsilon=0\), so the least grand-coalition probability among exact equilibria, and its limiting least value for approximate equilibria, is \(\lambda^n/((1+\lambda)^n-1)\). This tends to one for fixed \(n\) as \(\lambda\) tends to infinity. For \(\lambda=1\) the sharp value is \(1/(2^n-1)\). We give a separate three-player table with this unweighted value, no pure equilibrium and a regular interior stationary equilibrium; it does have a mixed equilibrium with a sure quitter at the first date.
+
+\subsection{The weighted table for four or more players}\label{app:grand-weighted}
+
+There are \(m=n-1\) players of type \(A\) and one player \(B\). First define an intermediate terminal table \(\widetilde r\). For any player \(i\) and nonempty set \(S\) of opponents, specify its passive payoff \(\widetilde r_i(S)\), and set \(\widetilde r_i(S\cup\{i\})=-\widetilde r_i(S)\). Set \(\widetilde r_i(\{i\})=0\). In the intermediate table, the payoff \(c_k\) of \(B\) when \(k\) of the \(A\)'s quit and \(B\) waits is
+\begin{equation}
+ c_1=-\lambda-\frac{\lambda^m+\zeta}{m},\qquad
+ c_k=-\lambda^k\quad(2\le k<m),\qquad c_m=\zeta ,
+ \label{eq:grand-ck}
+\end{equation}
+where \(\zeta>0\) is a sufficiently small rational specified below. When \(B\) waits, the passive payoff of an \(A\) facing \(k\) other quitting \(A\)'s is \(b_k\), and when \(B\) quits it is \(-b_k-x_k\), where
+\begin{align}
+ b_0&=0,\qquad b_k=\frac{\lambda^m+\zeta}
+                  {m\binom{m-1}{k}}\quad(1\le k<m),\nonumber\\
+ x_0&=\frac{\lambda}{m},\qquad
+ (m-k)x_k-kx_{k-1}=\lambda^k+\lambda^{k+1}\quad(1\le k<m).
+ \label{eq:grand-bx}
+\end{align}
+The value \(b_0=0\) is a convention for the formulas below (an \(A\) facing no quitter receives nothing at that date); we use the same convention \(c_0=0\).
+
+For a proper coalition with \(k\ge1\) quitting \(A\)'s and \(B\) waiting, the intermediate total is \((m-k)b_k-kb_{k-1}+c_k=-\lambda^k\) (at \(k=m\), omit the first term). With \(B\) also quitting and \(1\le k<m\), the total is
+\[
+ -\big[(m-k)b_k-kb_{k-1}+c_k\big]
+ -\big[(m-k)x_k-kx_{k-1}\big]=-\lambda^{k+1}.
+\]
+For the singleton \(B\) it is \(-mx_0=-\lambda\). Every pair \(S,S\cup\{i\}\) cancels in the sum of the \(i\)th intermediate payoff over all nonempty coalitions, so the total of the grand coalition is \((1+\lambda)^n-1-\lambda^n\). Define the centred terminal table by \(r_i(S)=\widetilde r_i(S)/\lambda^{|S|}\). In particular a proper nonempty coalition has centred total \(-1\), and the full coalition has total \(D=((1+\lambda)^n-1-\lambda^n)/\lambda^n>0\).
+
+\paragraph{The lower bound.}
+Facing a nonempty set of quitting opponents, the centred payoff of quitting is \(-1/\lambda\) times the centred payoff of waiting. Thus player \(i\) secures centred zero by quitting with fresh probability \(\lambda/(1+\lambda)\) at every live date. Conditional on the opponents' current choices the expected current payoff is zero, and the player's own quit hazard makes absorption certain. Opponents who always continue hold the player to at most zero, because quitting alone pays zero and Never pays \(-C<0\). Every player's upper minmax in centred payoffs is therefore zero. In an \(\varepsilon\)-equilibrium every honest expected centred payoff is at least \(-\varepsilon\). The sum of the honest centred payoffs is
+\[
+ (1+D)P_N-1-(nC-1)P_\infty .
+\]
+This gives \eqref{eq:grand-bound}, without any assumption on the honest survival time and without restricting the deviations. For an arbitrary independent profile \(p\), the same argument gives \(B_i(p)\ge0\) for every \(i\), hence \(\reg(p)\ge\max_i(-V_i(p))\ge-\frac1n\sum_iV_i(p)\), which is \eqref{eq:grand} and its weighted form.
+
+\paragraph{Stationary attainment.}
+In the intermediate table give the \(A\)'s a common odds \(r>0\). Their common odds can be chosen so that \(B\)'s wait cash vanishes:
+\[
+  \sum_{k=1}^m\binom{m}{k}c_k r^k=0 .
+\]
+After division by \(r^m\) the left side is strictly increasing from \(-\infty\) to \(\zeta\), so the root is unique and simple. Put \(a=r/(1+r)\). If \(K\) counts the \(m-1\) other \(A\)'s that quit when each quits with probability \(a\), write \(U=E b_K>0\) and \(V=E x_K>0\). Choosing \(B\)'s intermediate quit probability to be \(U/(2U+V)\) sets each \(A\)'s wait cash to zero as well.
+
+For the centred table multiply every intermediate odds by \(\lambda\). Indeed, given probabilities \(p_j\) of the opponents, define intermediate probabilities \(\widehat p_j\) by dividing the odds by \(\lambda\), with probabilities \(0\) and \(1\) kept fixed. The wait cash is its intermediate counterpart at \(\widehat p\) times
+\[
+ \prod_{j\ne i} \bigl(1-p_j+p_j/\lambda\bigr)>0 .
+\]
+Thus the interior zero wait cash is preserved, and the quit payoffs are zero too. The stationary product has a positive hazard of the opponents of every player at every reached date. For every player the comparisons of quitting and waiting at continuation zero are equalities; summing the bounded payoff recursion up to absorption proves exact Nash equilibrium against all adaptive deviations. The honest centred payoff is zero for every player, so \eqref{eq:grand-bound} is attained.
+
+\paragraph{No sure quitter; an explicit threshold.}
+A candidate product that absorbs for sure can be tested at continuation zero. If a unilateral change can leave the game live, its continuation is at least centred zero by security. Conversely zero can be enforced against that player by opponents who always continue. At continuation zero the wait and quit payoffs have opposite signs. The rescaling of odds preserves those signs even at the boundary, so it suffices to test the intermediate table.
+
+If \(B\) is sure to quit, all \(A\)'s strictly prefer quitting, but then \(B\) strictly prefers waiting. If an \(A\) quits surely and \(B\) waits surely, every other \(A\) strictly prefers waiting, but \(B\) strictly prefers quitting. Thus if some \(A\) is sure, \(B\) must mix. Its zero wait cash and the presence of a sure \(A\) imply that every \(A\)'s probability is at least \(d_0/(d_0+\zeta)\), where \(d_0=\min_{1\le k<m}\lambda^k>0\). Indeed, the probability that all \(A\)'s quit satisfies \(\zeta P(\text{all }A)\ge d_0(1-P(\text{all }A))\). The \(A\)'s are not all sure, since then \(B\) would prefer waiting.
+
+To compare one sure and one mixed \(A\), let \(K\) count the quitters among their \(m-2\) common \(A\) peers. Put
+\[
+ H_0=\frac{E b_K}{E x_K},\qquad
+ H_1=\frac{E b_{K+1}}{E x_{K+1}} .
+\]
+They satisfy \(H_0>H_1\) uniformly over the range of peer probabilities just obtained. For details, multiplying \eqref{eq:grand-bx} by binomial coefficients gives
+\[
+ \binom{m-1}{k}x_k
+  =\frac{\lambda+\sum_{\ell=1}^k
+     \binom{m}{\ell}(\lambda^\ell+\lambda^{\ell+1})}{m}.
+\]
+Consequently \(b_k/x_k\) is strictly decreasing for \(k\ge1\). Write \(\bar b_k=b_k/(\lambda^m+\zeta)\), set \(\Gamma=\bar b_{m-2}/x_{m-2}-\bar b_{m-1}/x_{m-1}>0\), and write \(B_*=\max_k \bar b_k\), \(X_-=\min_k x_k>0\), \(X_+=\max_k x_k\). The normalized ratios differ from their values when \(K=m-2\) surely by at most
+\[
+ (m-2)\zeta\,d_0^{-1}
+ \left(\frac{2B_*}{X_-}+\frac{2B_*X_+}{X_-^2}\right).
+\]
+This bound follows from the union bound on \(K<m-2\) and a separate comparison of each numerator and denominator. Choose a rational \(\zeta>0\) such that this bound is below \(\Gamma/4\). Now the mixed \(A\), which sees the sure one, has ratio \(H_1\). If \(y\) is \(B\)'s quit probability, the mixed \(A\)'s indifference reads \((1-2y)H_1-y=0\). The sure \(A\), which instead sees the mixed one, has a strictly larger ratio, a mixture of \(H_0\) and \(H_1\) weighted by the denominators. Its wait cash is then strictly positive, so it cannot quit surely.
+
+The test applies at every date \(t\) of positive reach, not only at the first date. Conditional on reaching \(t\), an exact equilibrium induces an exact equilibrium of the same game from \(t\) on, since a profitable deviation after \(t\) would be profitable from the start, multiplied by the reach of \(t\). Let some player \(j\) quit with probability one at \(t\). A player \(i\neq j\) cannot keep the game alive, so its two payoffs at \(t\) are its quit payoff and its wait cash without continuation. If \(j\) waits, its continuation is a unilateral deviation; its value is at least centred zero by the security strategy, so \(j\)'s wait payoff is at least its wait cash. Hence the product at \(t\) satisfies the sign conditions tested above at continuation zero, with the weak inequality for \(j\), and the argument above excludes it. This proves the statement of Theorem~\ref{thm:grand} that no exact equilibrium of the weighted table has a date of positive reach with a sure quitter. In particular the weighted table has no pure equilibrium: a pure profile either has a sure quitter at a date of positive reach or never ends, and Never pays every player \(-C<0\), below the security level.
+
+\paragraph{Regularity and interior mass.}
+Let \(g_i\) be the wait cash, \(e_i\) the quit hazard of \(i\)'s opponents, and \(Q_i\) the quit payoff. Near a fully mixed stationary solution the equations are \(g_i-e_iQ_i=0\): at an exact tie the honest payoff is \(Q_i\), and waiting uses the survival continuation of that value. Here \(Q_i=-g_i/\lambda\) and \(g_i=0\) at the solution, so the Jacobian is the Jacobian of the wait cash with rows multiplied by positive factors. In intermediate probabilities, the derivative of \(B\)'s wait cash with respect to any \(A\) is strictly positive, by the simple symmetric root; the derivative of an \(A\)'s wait cash with respect to \(B\) is \(-2U-V<0\). The derivative of an \(A\)'s wait cash with respect to another \(A\) is strictly negative: differentiating its ratio is equivalent to comparing \(H_0\) and \(H_1\) above. The peer range also holds at the stationary root, since \(P(\text{all }A)/P(\text{some }A)\) is at least \(d_0/(d_0+\zeta)\) and at most any one peer's quit probability. If these three derivatives are \(w,v,u\), respectively, the space of \(A\) deviations with zero sum has eigenvalue \(-u\), and the remaining block is \(\left(\begin{smallmatrix}(m-1)u&v\\ mw&0\end{smallmatrix}\right)\). Both are nonsingular. The change of odds and the positive row factors preserve nonsingularity. Thus the interior exact stationary equilibrium persists under all sufficiently small perturbations of the payoff table, by the implicit function theorem. The absence of a sure quitter is strict on the compact union of sure faces, using the comparisons with the security caps, which are Lipschitz in the finite payoff table. Likewise a positive lower bound on grand quitting persists under sufficiently small payoff perturbations, by comparison of every strategy's payoff in the two games. These persistence statements are given in outline; the sharp value is stated only at the constructed table.
+
+In the constructed table with \(n\ge4\) a positive part of the forced grand mass must come from interior private draws. Grand mass after the first date whose reach is below \(\alpha\) is at most \(\alpha\). Grand mass at dates where at least one quit probability is below \(\delta\) is at most \(\delta\), because its one-date hazard is then at most \(\delta\) times the total one-date hazard. At dates with reach at least \(\alpha\), conditional regret is at most \(\varepsilon/\alpha\), by deviating only after that live prefix. If some rate converged to one on such dates as \(\varepsilon\to0\), a limiting sure product would pass the comparisons at continuation zero. To see the required comparison, its first-date honest payoff converges to the honest conditional payoff (a bounded remainder times a vanishing survival), and a deviator can choose either action and then secure zero. This contradicts the exclusion of sure faces. With fixed sufficiently small \(\alpha\) and \(\delta\), \eqref{eq:grand-bound} now gives a fixed positive grand mass from dates whose probabilities lie in a compact subinterval of \((0,1)\). This statement is for each constructed table, not uniform as \(\lambda\) tends to infinity.
+
+\subsection{Three players and rigidity at the sharp value}\label{app:grand-three}
+
+For two \(A\)'s and one \(B\), use \(\lambda=1\). The centred passive payoff of an \(A\) is \(1\) against the other \(A\) alone, \(-1/2\) against \(B\) alone and \(-7/2\) against both. The passive payoff of \(B\) is \(-2\) against a single \(A\), and \(1\) against both. A quitter's payoff is the negative of its passive payoff against the same opponents, and quitting alone pays zero. The centred totals are \(-1\) on every proper nonempty coalition and \(6\) on the grand coalition, and \(C\) can be any rational number above \(7/2\); the programs use \(C=9/2\). The odds \((4,4,8/29)\), that is, the probabilities \((4/5,4/5,8/37)\), give zero wait cash and zero quit payoffs. The Jacobian of the wait cash in log odds is a positive row rescaling of the matrix with zero diagonal, entry \(4/29\) between the two \(A\)'s, entry \(-4\) in the \(A\) rows and the \(B\) column, and entry \(8\) in the \(B\) row and the \(A\) columns. Its determinant is \(-256/29\). This gives the sharp value \(1/7\) and the regular interior equilibrium exactly as above. No pure proper coalition can be an equilibrium because its centred total is negative despite zero security; grand quitting is unstable because \(B\) would rather wait, and perpetual continuation is also unstable. Unlike the construction for \(n\ge4\), this table has a mixed equilibrium with a sure quitter: the probabilities \((1,\,2/3,\,2/9)\) give the sure \(A\) wait cash \(-1/27\), while the other two wait cash values are zero. The first-date product, followed by perpetual continuation if the sure player alone avoids absorption, is an exact equilibrium. No claim is made that such an equilibrium is unavoidable in every three-player game.
+
+\paragraph{Rigidity at the sharp exact value.}
+For either table, in any exact equilibrium attaining the sharp grand fraction, \eqref{eq:grand-bound} gives zero probability of Never and zero centred payoff for every player. At any reached history with these conditional payoffs, choosing either action and then using the zero security strategy gives a payoff no larger than zero. The two signed payoffs must both vanish. The current cash is then zero, and a surviving history of positive reach again has conditional honest payoff zero. Induction applies along the all-continue history.
+
+The only products with all payoffs zero are perpetual continuation and the stated interior product. For the weighted table, work in intermediate odds. If some but not all \(A\)'s have positive quit probability, \(B\)'s wait cash is strictly negative. If none do, a positive \(B\) rate gives a nonzero \(A\) wait cash. Thus in a product with all payoffs zero and some quitting, all \(A\) rates are positive; \(B\) must mix, since neither of its pure actions lets all \(A\) wait cash vanish. The zero \(B\) payoff forces every \(A\) probability into the peer range used above: \(P(\text{all }A)/P(\text{some }A)\ge d_0/(d_0+\zeta)\), and this quotient is no greater than each \(A\) probability. For any two \(A\)'s, the ratio seen by one depends strictly decreasingly on the other one's probability, by \(H_0>H_1\). Their zero wait cash implies equal ratios, hence equal probabilities. The unique symmetric root then gives \(B\)'s rate as well. For the three-player table the analogous ratio for an \(A\) seeing the other \(A\) at probability \(s\) is \(s/(1/2+2s)\), strictly increasing in \(s\); equality of the two zero payoffs again forces symmetry. The equation of \(B\) yields the displayed odds. Thus exact equilibria at the sharp value play the same interior product at each date at which somebody may quit, with possible dates of continuation by all in between; there must be infinitely many such dates to avoid positive Never mass. This statement concerns minimizers at the sharp value, not all exact equilibria, and it is not a uniqueness statement for approximate equilibria.
+
+\section{Two equilibria of period two with different terminal laws}\label{app:periodic-return}
+
+A period in this appendix is a deterministic calendar. At each date the players draw their actions independently with the rates assigned to that date. The calendar advances only after the all-wait outcome. No player observes another player's random draw before acting. The setting is that of \hyperlink{cite.sv2001}{Solan and Vieille} (\hyperlink{cite.sv2001}{2001}) and of Part~9 (\hyperlink{cite.atashbar2026i}{Atashbar}, \hyperlink{cite.atashbar2026i}{2026b}).
+
+\paragraph{Claim.}
+There is an open set of four-player quitting games with strictly positive terminal payoffs and zero payoff on Never such that (i) the infimum of initial regret over stationary products is strictly positive, and (ii) there are two distinct exact Nash equilibria of least period two. One alternates the supports $\{1,3\},\{2,4\}$ and the other alternates $\{1,2,3\},\{1,2,4\}$. These supports are the sets of players who quit with positive probability; all these probabilities are strictly below one. In particular only the second equilibrium produces quits by three players at once. The open set includes games in which every player's own payoff in each coalition is strictly larger than that player's own singleton payoff. The two equilibria have regret zero from every date of the calendar.
+
+Exact equilibria of period two together with a positive floor on the regret of stationary profiles occur already in the four-player example of \hyperlink{cite.sv2001}{Solan and Vieille} (\hyperlink{cite.sv2001}{2001}, \hyperlink{cite.sv2003}{2003}) and on the box $\mathcal B_2$ of Part~9, Theorem~5, parts (1) and (2). The point of this appendix is that two such equilibria with different laws of the terminal coalition coexist in one open set of games. The stationary floor is proved by compactness and is not computed.
+
+\subsection{A stationary obstruction}
+
+Specify a base game in centred coordinates. A quitter receives zero; a waiting player $i$ facing a nonempty set $J$ of quitters receives $\sum_{j\in J}R_{ij}$, where
+\[
+ R=\begin{pmatrix}
+ 0&3&-1&-15\\
+ 13&0&-14&-13\\
+ -14&11&0&-5\\
+ -5&-3&15&0
+ \end{pmatrix}.
+\]
+The original game adds $100$ to every coordinate of every terminal payoff and gives zero on Never. Equivalently, the centred payoff of Never is $-100$ for every player. At a stationary product $p=(a,b,c,d)$ the unnormalized cash from Wait is $F=Rp$ and the immediate cash from Quit is zero. Whenever the opponents have positive quit hazard, perpetual Wait gives cash proportional to $F_i$, with a positive factor. Comparing this and immediate Quit with the honest value yields the necessary stationary conditions
+\[
+ F_i\ge 0\ \ (p_i=0),\qquad
+ F_i=0\ \ (0<p_i<1),\qquad
+ F_i\le 0\ \ (p_i=1).
+ \tag{P1}
+\]
+With zero hazard of the opponents, $F_i=0$ anyway.
+
+We exclude every nonzero solution of (P1). If $d=0$, row 4 requires $c\ge(5a+3b)/15$, hence $c>0$. If $c=1$, row 2 forces $b=1$, row 1 then forces $a=0$, and row 3 rules out $c=1$. If $0<c<1$, row 3 gives $b=14a/11$, so $0<a<1$ and $b>0$. Row 1 excludes $b=1$. Otherwise rows 1 and 2 give $b=c/3$ and $a=14c/13$, inconsistent with row 3. Now let $d>0$. Row 4 implies $c\le 8/15$. If $c=0$, row 3 forces $b>0$ and row 2 gives $a\le d$. The case $a=1$ contradicts row 3. Row 1 then gives $b\ge5d$, so $d$ is mixed and row 4 requires $a=b=0$. Thus $c$ is mixed and $b=(14a+5d)/11>0$. Substitution in row 1 rules out $a=0$; if $d=1$ it forces $a=1$, inconsistent with row 3. Hence $d$ is mixed and row 3 excludes $a=1$. If $b=1$, rows 1, 3 and 4 give
+\[
+ (a,c,d)=(453/625,\ 276/625,\ 533/3125),
+ \qquad F_2=3196/3125>0.
+\]
+If $b<1$ all four are mixed, contrary to $\det R=3196$. This also proves the homogeneous complementarity condition
+\[
+ q\ge0,\quad Rq\ge0,\quad q_i(Rq)_i=0\quad\Longrightarrow\quad q=0:
+ \tag{P2}
+\]
+a nonzero such vector could be scaled into (P1) with every positive entry below one.
+
+To prove a stationary regret floor, including its persistence, suppose that tables converge to the base and that stationary regrets tend to zero. Centre each perturbed game at its own singleton payoffs. If the quit rates have a nonzero limit, the finite comparisons behind (P1) pass to the limit on all coordinates with positive limiting hazard of the opponents; the other coordinates have $F_i=0$. This is impossible. Products that are identically all-wait have a deviation to the positive original singleton payoffs. For the remaining sequence let $r=\sum_i p_i\to0$ and pass to $p/r\to q$ in the unit simplex. The total hazard is $r+O(r^2)$, the centred immediate cash of Quit is $O(r)$, and the honest cash converges to $(Rq)_i$. If $q$ is a unit vector, a player harmed by the corresponding singleton has a profitable immediate Quit (every column has a negative entry). Otherwise each $q_i<1$ and the payoff of perpetual Wait tends to $(Rq)_i/(1-q_i)$, since the hazard of the opponents is $r(1-q_i)+o(r)$. Immediate Quit then requires $Rq\ge0$, and perpetual Wait requires equality in every coordinate with $q_i>0$, contradicting (P2). These expansions hold uniformly along converging tables: joint quitting has probability $O(r^2)$ under honest play and $O(r)$ conditional on an own Quit. The contradiction proves a common positive stationary regret floor in a sufficiently small neighbourhood of the base table.
+
+\subsection{Two calendars}
+
+The following verification applies to both calendars. At each phase choose the stated independent product, and move to the next phase after the all-wait outcome. For fixed opponents write $Q_i$ for the expected cash of Quit, $C_i$ for the unnormalized cash of Wait from exits of the opponents, and $\beta_i$ for the survival probability of the opponents. If the proposed value of the next phase is $y_i$, the two payoffs are $Q_i$ and $C_i+\beta_i y_i$. At the base $Q_i=0$. We verify that the two payoffs tie for active players and that Wait is strictly better for every other player. The resulting value equations are the honest Bellman equations, which have a unique solution because the survival over the two phases is below one. Even under a unilateral adaptive deviation, at least one other player has a fixed positive quit rate in each phase. The upper comparisons therefore telescope with a geometrically vanishing survival term. This proves exact equilibrium from every phase. The same argument applies to small perturbations that keep the stated supports and the strict inequalities of the inactive players.
+
+\paragraph{Disjoint pairs.}
+Let the rates in the phases $13$ and $24$ be $(a,0,c,0)$ and $(0,b,0,d)$. The four indifferences are
+\[
+ \frac{c}{1-c}=3b-15d,\qquad
+ \frac{14a}{1-a}=11b-5d,\qquad
+ \frac{13d}{1-d}=13a-14c,\qquad
+ \frac{3b}{1-b}=-5a+15c.
+ \tag{P3}
+\]
+For example, player 1's cash from Wait in phase 13 is $-c$ plus $(1-c)$ times its value in phase 24. That value is $3b-15d$, since player 1 waits there and the tie in phase 13 pays zero. This also explains why every inactive player strictly prefers to wait: each positive expression on the left is that player's value while inactive.
+
+Set $a=(11b-5d)/(14+11b-5d)$ and $c=(3b-15d)/(1+3b-15d)$. In the strip
+\[
+ b\in[1/10,4/25],\qquad d/b\in[33/200,171/1000]
+\]
+these rates are interior. Let $G_4=-5a+15c-3b/(1-b)$ and $G_2=13a-14c-13d/(1-d)$. For fixed $b$, $G_4$ decreases and $G_2$ increases strictly in $d$: use $a_d=-70/(14+11b-5d)^2$ and $c_d=-15/(1+3b-15d)^2$. Also $G_4/b$ decreases in $b$ at fixed $w=d/b$, since its positive derivative term is bounded by $5\cdot11^2/14^2$ and its negative last term alone has magnitude at least $3/(1-1/10)^2$. The required endpoint tests are
+\[
+\begin{array}{c|c|c|c}
+ b&d&G_4&G_2\\ \hline
+ 4/25&33/1250 &>7/100 &\\
+ 1/10&171/10000 &<-4/100 &\\
+ 1/10&21/1250 &>1/100 &>1/100\\
+ 4/25&84/3125 &<-2/100 &<-5/1000
+\end{array}
+\]
+by substitution into the displayed rational functions. The unique continuous $d(b)$ with $G_4=0$ exists across the strip. The last two tests give opposite signs of $G_2$ on that curve, which proves an interior solution.
+
+This zero is regular. On $G_4=0$ the residual $G_2/b$ is
+\[
+ \frac{25}{3}\frac{11-5w}{14+(11-5w)b}
+ -\frac{14}{5(1-b)}-\frac{13w}{1-bw}.
+\]
+Throughout the strip $|w'|<0.23$ from $G_4/b=0$ (the same bound holds for $b\le 1/2$, $0.14\le w\le0.18$):
+\[
+ |w'|\le
+ \frac{15(0.9)^2+12}{225/(1+0.45)^2-350/196}.
+\]
+On this larger range the direct $b$ derivative of $G_2/b$ is less than $-5.11$ and the absolute $w$ derivative is less than $18.7$, by differentiation of the last display. The derivative along the zero curve is therefore strictly negative.
+
+\paragraph{Overlapping triples.}
+Use the phase rates
+\[
+ (14c/13,c/3,c,0),\qquad(d,5d,0,d).
+\]
+Players 1 and 2 have zero cash from Wait in both phases (rows 1 and 2 of $R$); their values in both phases are zero. The values of players 3 and 4 while inactive are $36d$ and $(112/13)c$, both strictly positive. Their indifferences are precisely
+\[
+ \frac{d}{c}=
+ \frac{445/1404}{(1-14c/13)(1-c/3)}
+ =\frac{28}{65}(1-d)(1-5d).
+ \tag{P4}
+\]
+Indeed, player 3 has cash $-(445/39)c$ from Wait while active, before its continuation is counted, and player 4 has cash $-20d$. The first expression in (P4) increases strictly in $c$ from $445/1404<28/65$ and determines a strictly increasing $d(c)$ starting at zero and reaching $1/5$ before $c=13/14$. The last expression decreases strictly along that curve to zero. This proves a unique simple crossing at interior rates. Regularity follows, since the four indifferences of players 1 and 2 eliminate their four rates linearly, and the two remaining equations have the simple crossing just proved.
+
+For arbitrary small perturbations of the payoffs, impose the indifference of the active players in each phase, and solve for the value of each inactive player from its Wait equation, using the other phase's value of the active players. Every player is active at least once in both calendars, so these substitutions eliminate all value variables with identity pivots. The remaining equations of the active players at the base are (P3) and (P4) with the stated eliminations, up to nonzero row factors. The implicit function theorem applies to the smooth payoff functions. All strict inequalities of inactive players and all interior rates persist, as does the uniform geometric survival bound. In particular, small increases of every player's own payoff in every coalition give a subfamily with the property stated in the claim. The two calendars differ in the law of the terminal coalition: in the calendar of overlapping triples both indicated triples quit with positive probability, and neither can occur in the calendar of disjoint pairs.
+
+\subsection{A degree explanation of the alternation}
+\label{app:periodic-degree}
+
+The alternation is an instance of a general index restriction. A related degree condition appears in the public Lean development of E.~Gershuni in the repository elazarg/UniformEquilibrium (the theorem \nolinkurl{exists_uniformEquilibriumPayoff_of_r0Degree_ne_one} in \nolinkurl{UniformEquilibrium/Quitting/Classification/LCP/SingletonDegreeCriterion.lean}, commit cceb916, 22 September 2026, which, under a condition named R0 there, derives the existence of a uniform-equilibrium payoff from a degree different from one); we have not verified it, and the argument below does not depend on it. Centre at the own singleton payoffs, and assume that the centred Never payoff is nonpositive. Let $R$ be the centred singleton matrix, and suppose (P2) holds. Fix a calendar of $T$ phases, and let $p_i^t$ denote its quit rates. Write $S$ for the survival probability of a period, and $G_i^t$ for the unnormalized honest terminal cash over one period started at $t$; it is a polynomial obtained by multiplying each phase's cash by its prefix survival probability. The honest value for $p\ne0$ is $G_i^t/(1-S)$. Use the polynomial residual
+\[
+ D_i^t=(1-S)(C_i^t-Q_i^t)+\beta_i^t G_i^{t+1}.
+\]
+With $\Pi$ the coordinatewise clipping to the cube, the residual map on a padded cube is
+\[
+ {\cal P}(p)=p-\Pi\bigl(p-D(\Pi(p))\bigr).
+ \tag{P5}
+\]
+Its degree is $+1$: the projected point stays in the cube throughout a homotopy to a constant point. Zeros lie in the cube and are exactly the complementary comparisons. At every nonzero root, those comparisons telescope to an equilibrium from every phase. If some other player quits with positive probability somewhere in the period, the survival error vanishes geometrically even under adaptive deviations. The only exception is a player who is the sole active player of the entire period. That player receives its singleton payoff if it ever quits and at most that payoff on Never. This also accounts for roots on a sure boundary, without discarding them from the total degree.
+
+For $r=\sum_{i,t}p_i^t$ near zero in the cube and $P_i=\sum_t p_i^t$, one has $D_i^t=(RP)_i+O(r^2)$. Indeed, joint quitting in the period has total probability $O(r^2)$, and each survival-prefix multiplier differs from one by at most $r$. The first term of $D$ is $O(r^2)$ because each centred Quit cash is zero against waiting opponents. Thus the leading complementarity map is $\min(p_i^t,(RP)_i)$; on the padded side the positive part may be used in $P$, since any zero of the leading map forces $p\ge0$. Condition (P2) gives an isolated zero and allows the leading homogeneous map to replace the exact one for the local degree, by a homotopy on a small sphere.
+
+The degree at the origin is the singleton complementarity degree. Indeed, perturb the leading residual demands separately by phase, with a unique largest demand for each player. Then only that player's phase of largest demand can have a positive rate. The aggregate solves the ordinary complementarity problem with those largest demands, and every such solution lifts uniquely. For generic demands all solutions have strict inactive inequalities and nonsingular active principal minors: failing either property lies in a finite union of lower-dimensional affine images from the principal linear systems. The inactive phase equations are identities locally, so each lifted Jacobian has the sign of its active singleton principal minor. Homogeneity and (P2) exclude escaping solutions. In the example, demand $\mathbf 1$ gives only the strictly positive solution $(179,259,124,31)/188$. This is checked by solving the principal systems $R_{II}q_I=\mathbf 1_I$: only the proper supports $12$ and $123$ have entirely positive solutions, and both fail row 4. The full determinant $3196$ gives index $+1$.
+
+Consequently, whenever the singleton degree is $+1$, the total index of the nonzero roots of (P5) is zero. If an isolated orbit of nonzero index and least period $L$ is found, its $L$ cyclic rotations have the same index (the same permutation acts on domain and range). The complement of the origin and these rotations must then contain another nonzero root. For prime $T$ with no stationary equilibrium the second root also has least period $T$. This index argument does not itself give a first orbit or identify the support of the second one. In the example the two supports and their persistence were established directly, so the change of the terminal law does not rest on inferring supports from the degree.
+
+\section{Joint quitting in a four-player sign chamber}\label{app:material-coactivity}
+
+This appendix gives a necessary condition on play of small regret, independent of the approximation algorithm. It concerns simultaneous quits, also in nonstationary profiles.
+
+Centre each player's payoffs by her own singleton payoff, shifting her payoff on Never by the same constant; this leaves all regrets unchanged. Write \(R(J)\) for the centred payoff vector when the nonempty set \(J\) quits and \(N\) for the centred Never vector. Put \(A_{\cdot j}=R(\{j\})\); in particular \(A_{jj}=0\). Suppose
+\[
+ A=\begin{pmatrix}
+ 0&g_2&-h_1&-c_1\\
+ g_1&0&-h_2&-c_2\\
+ -r&r_2&0&-c_3\\
+ -b_1&-b_2&d&0
+ \end{pmatrix},\qquad
+ \gamma=-rh_2/g_1+r_2h_1/g_2<0,
+ \tag{MC.1}\label{eq:mc-matrix}
+\]
+where all displayed magnitudes are positive. Assume that \(Au=0\), \(u\geq0\), implies \(u=0\). Impose the following weak comparison of pair payoffs:
+\[
+ R_i(\{i,j\})\geq0\quad\hbox{whenever } A_{ij}<0.
+ \tag{MC.2}\label{eq:mc-pair}
+\]
+No sign restriction is imposed on the other pair payoffs or on larger coalitions. Condition \eqref{eq:mc-pair} holds automatically if each player's upper minmax against independent opponents equals her singleton payoff: the opponents can let \(j\) quit alone among them, leaving \(i\) the choice between the two displayed payoffs. The conclusion about equilibria uses \(\max_i(-N_i)>0\).
+
+\begin{proposition}\label{prop:material}
+Fix \(A\) satisfying \eqref{eq:mc-matrix} and the kernel condition, and a bound \(M\) on the absolute value of all centred payoffs. There are a polynomial \(P\) and constants \(a,\delta,K,C>0\), depending only on \(A\) and \(M\), with the following property. At any date of any independent profile, let \(H\) be the probability of at least one quit, \(p_{(2)}\) the second largest individual quit probability, \(y\) the vector of best-reply values at the next date and \(x\) the vector at the current date, both against the opponents' continuation plans. Let \(D\geq0\) be the summed one-date Bellman defect defined below. Then
+\[
+ P(x)-P(y)\ \geq\ aH-KH\,\mathbf 1_{\{p_{(2)}>\delta\}}-CD .
+ \tag{MC.3}\label{eq:mc-inequality}
+\]
+Consequently on any finite prefix of the surviving calendar with cumulative exposure \(L=\sum H_t\),
+\[
+ \sum_t H_t\mathbf 1_{\{p_{(2),t}>\delta\}}
+ \ \geq\ \frac{aL-\operatorname{osc}(P)-C\sum_tD_t}{K},
+ \tag{MC.4}\label{eq:mc-fraction}
+\]
+where \(\operatorname{osc}(P)\) is taken on \([-M,M]^4\). Thus long calendars with bounded defect cannot consist almost entirely, in exposure, of dates with a vanishing second quit rate. Moreover, given \(\nu>0\), there are \(\epsilon_0,\kappa>0\), depending only on \(A\), \(M\) and \(\nu\), such that every independent \(\epsilon\)-equilibrium with \(\epsilon<\epsilon_0\) and \(\max_i(-N_i)\geq\nu\) ends with probability at least \(\kappa\) with at least two players quitting together.
+\end{proposition}
+
+The conclusion is of the kind of Part~9 (\hyperlink{cite.atashbar2026i}{Atashbar}, \hyperlink{cite.atashbar2026i}{2026b}), Theorem~5, part (3), which forces joint quitting on the box \(\mathcal B_2\) by excluding every signed singleton path and applying the path limit of its Proposition~4.6 (with its Proposition~9.3 and Theorem~1); the tags and one-issuer jumps used below play the role of the diffuse parts and the atoms of such paths (\hyperlink{cite.akrs2024}{Ashkenazi-Golan et~al.}, \hyperlink{cite.akrs2024}{2024}). The sign chamber here is different, the proof uses a polynomial certificate instead of a direct sign argument, and the constants are not computed. The passage from a divergence-free tangent current to a measure on solution paths, in the paragraph ``From a tangent current to a continuous path'', is the superposition principle for continuity equations (\hyperlink{cite.smirnov1994}{Smirnov}, \hyperlink{cite.smirnov1994}{1994}; \hyperlink{cite.ambrosio2008}{Ambrosio}, \hyperlink{cite.ambrosio2008}{2008}); the smoothing argument given there is the standard proof of it.
+
+\paragraph{One-date identities.}
+Let \(p_i\) be the independent quit probabilities at the date, \(S=1-H=\prod_i(1-p_i)\), and \(g\) the vector of unnormalized expected cash from nonempty quitting sets at this date. Let \(Q_i\) be the payoff of quitting and \(W_i(y_i)\) the payoff of waiting, including the survival continuation \(y_i\). Put \(x_i=\max(Q_i,W_i(y_i))\). The nonnegative defect components and the exact displacement are
+\[
+ D_i=p_i(x_i-Q_i)+(1-p_i)(x_i-W_i(y_i)),\qquad
+ D=\sum_iD_i,\qquad x-y=g-Hy+(D_i)_i .
+ \tag{MC.5}\label{eq:mc-drift}
+\]
+In particular \(\|x-y\|_\infty\leq 2MH+D\). All these formulas refer to the quitting sets of the game. A date without defect has \(D=0\); its active players choose best replies at the given continuation. On the unique surviving history of a profile these are the ordinary Bellman equations, however the calendar was chosen.
+
+\paragraph{The compact set of zero- and one-issuer limits.}
+Use the cube \(Y=[-M,M]^4\). A date without defect at which only player \(j\) (the issuer) quits with positive probability, with \(H>0\), has
+\[
+ x=(1-H)y+HA_{\cdot j}.
+\]
+For a spectator \(i\) harmed by \(j\), her own quit payoff is \(H R_i(\{i,j\})\geq0\). Thus \(x_i\geq0\), and the date necessarily has \(H\leq M/(M+|A_{ij}|)<1\). The same comparison excludes a sure sole quitter. The issuer mixes, so \(y_j=x_j=0\). For a spectator favoured by \(j\), the displayed affine update moves a negative coordinate strictly upward and cannot make a nonnegative coordinate negative. Therefore no spectator becomes negative at such a date when \(y\) is nonnegative.
+
+Store a date with \(H>0\) by its continuation \(y\), hazard \(H\), and normalized displacement \(v=(x-y)/H\). Adjoin the following zero-hazard tags, keeping \(\theta\) as an auxiliary label:
+\[
+ y\in Y,\quad y\geq0,\quad
+ \theta\ \text{a probability vector with }\theta_i=0\ \text{if }y_i>0,
+ \qquad v=A\theta-y .
+ \tag{MC.6}\label{eq:mc-tag}
+\]
+These tags use only the singleton payoff vectors. Indeed, for any sequence of dates with \(H\to0\) and \(D/H\to0\), all \(p_i\leq H\), \(g=Ap+O(H^2)\), and \(\sum_i p_i=H+O(H^2)\). Quit payoffs tend to zero and wait payoffs tend to the continuation value. A negative limiting coordinate of the continuation would force a defect bounded away from zero, since Wait is played with probability tending to one. If \(p_i/H\) has a positive limit, then \(D_i\geq p_i(x_i-Q_i)\) forces its limiting own value to be zero. Equation \eqref{eq:mc-drift} now gives \eqref{eq:mc-tag}. These observations also prove compactness of the set of one-issuer dates together with the zero-hazard tags. An individual limiting tag need not point into the cube at its limiting value; admissible motion is proved below for a stationary current, not assumed for every tag.
+
+For a polynomial \(f\), write
+\[
+ \mathcal L_f(y,H,v)=
+ \begin{cases}
+  [f(y+Hv)-f(y)]/H,&H>0,\\
+  \nabla f(y)\cdot v,&H=0.
+ \end{cases}
+\]
+This is continuous on the compact set. Either some polynomial has \(\mathcal L_f>0\) throughout the set, or there is a probability measure on the set that annihilates \(\mathcal L_f\) for every polynomial \(f\). To see this, if the latter fails, compactness of the set of probability measures gives finitely many zero-moment conditions with empty intersection. Separating the origin from the compact convex hull of those finitely many moment vectors gives a linear combination of their polynomials with a strictly positive test. Annihilation of all polynomials also gives annihilation of all \(C^1\) functions on a bounding cube, by tensor Bernstein approximations that converge together with their first derivatives.
+
+\paragraph{Eliminating jumps from a putative current.}
+The \(C^1\) test \(f(y)=-\sum_i((-y_i)_+)^2\), where \(a_+=\max(a,0)\), is nondecreasing on every one-issuer date and increases strictly from a continuation with a negative coordinate. Its derivative is zero on all zero-hazard tags. A probability measure that annihilates all tests therefore puts mass only on nonnegative continuations. The chord \(z(u)=(1-u)y+uA_{\cdot j}\), \(0\leq u\leq H\), of every remaining one-issuer date stays in the nonnegative cube and has \(z_j(u)=0\). Replace the date by its positive mixture of singleton tags along the chord:
+\[
+ \frac{f(x)-f(y)}{H}
+ =\int_0^H\nabla f(z(u))\cdot(A_{\cdot j}-z(u))\,
+                  \frac{du}{H(1-u)} .
+\]
+The mass multiplier \(-\log(1-H)/H\) is uniformly bounded, by the preceding bound away from \(H=1\). Renormalizing yields an annihilating probability supported entirely on zero-hazard tags.
+
+\paragraph{From a tangent current to a continuous path.}
+Let \(\mu\) be such a probability, \(\rho\) its marginal on \(y\), and \(J(dy)=\mathbb E_\mu[A\theta-y\mid y]\rho(dy)\) its vector measure. The \(C^1\) tests give \(\operatorname{div}J=0\) in the sense of distributions. Convolve both measures with a Gaussian density \(\phi_\eta\) of width \(\eta\), and put \(F_\eta=(\phi_\eta*J)/(\phi_\eta*\rho)\). This is a smooth uniformly bounded velocity, and its autonomous flow preserves the positive density \(\phi_\eta*\rho\). In fact \(\operatorname{div}((\phi_\eta*\rho)F_\eta)=0\), and differentiating the integral of a compactly supported smooth test pulled back by the flow gives zero by integration by parts. Bounded speed keeps the pullback compactly supported on each finite interval.
+
+Start that flow in its stationary law and denote by \(q_\eta(y)\) the Gaussian-smoothed conditional weights of the issuers. Under the stationary law, couple \(y\) to its original \(\rho\) draw plus the independent Gaussian displacement. Then
+\[
+ \mathbb E\big\lvert F_\eta(y)-(Aq_\eta(y)-y)\big\rvert=O(\eta),
+ \qquad
+ \mathbb E\sum_i q_{\eta,i}(y)|y_i|=O(\eta).
+\]
+The first follows by comparison of \(y\) with the conditional original value; the second uses \(\theta_i y_i=0\) before smoothing. On any fixed time interval the paths and the integrated controls \(\int_0^\cdot q_\eta\,ds\) are uniformly Lipschitz, and their initial values are tight. Extract a limiting law of paths by compactness on bounded initial balls. The integrated errors above tend to zero in mean, and the Stieltjes integrals against the increasing, uniformly Lipschitz integrated controls pass to the limit by uniform approximation by Riemann sums. The resulting paths stay in the nonnegative cube, because their time marginals are \(\rho\) and they are continuous. Almost surely they satisfy
+\[
+ \dot y=Aq-y,\qquad q\geq0,\quad \sum_iq_i=1,\quad q_i y_i=0
+ \quad\text{a.e.}
+ \tag{MC.7}\label{eq:mc-flow}
+\]
+This implication is used only for a current supported on tangent tags.
+
+\paragraph{The singleton flow cannot last indefinitely.}
+At almost every time each zero coordinate of an absolutely continuous path has zero derivative. If \(I\) is the positive support of \(q\) at such a time, then \(A_{II}q_I=0\). Every two-element principal submatrix has nonzero determinant; the determinant of the block \(123\) is \(-g_1g_2\gamma>0\); each of the blocks \(124,134,234\) has a row that is strictly harmed by its two peer columns; and the full support is excluded by the kernel assumption. Hence there is exactly one issuer almost everywhere. Because all off-diagonal entries are nonzero, there is exactly one zero coordinate almost everywhere as well. Continuity and the almost-everywhere zero condition imply that at least one coordinate vanishes at every time. Hence the set of times with exactly one zero is relatively open, and on each of its intervals the issuer is fixed.
+
+A start of the path cannot evade this observation by interlacing intervals at a value with several zero coordinates. Near any time only the initially zero coordinates can act. A maximal interval with a single zero can begin at a value with several zeros only if its issuer favours every other zero coordinate there; otherwise the corresponding affine derivative immediately makes that coordinate negative. For the zero pairs \(13,14,24\) neither issuer can be used, as integrating either negative peer contribution from zero would violate nonnegativity. For \(23\) this integrated test allows only issuer \(2\), and for \(34\) only issuer \(3\). For \(12\), the discounted integrated controls \(u_i(t)=\int_{t_0}^t e^{s-t_0}q_i(s)\,ds\) satisfy \(e^{t-t_0}y_1=g_2u_2\) and \(e^{t-t_0}y_2=g_1u_1\); complementarity gives \((u_1u_2)'=0\), so the two cannot both act in the neighbourhood. In each of \(124,134,234\) the row harmed by both peers allows only that row's own issuer, which harms another initial zero, which is impossible. In \(123\), no interval of issuer \(3\) can begin: at its left end there is another zero, and \(3\) harms both \(1\) and \(2\). Once \(3\) is removed, the same argument with integrated controls allows only pure \(1\) or pure \(2\); issuer \(1\) harms the zero third coordinate, leaving only \(2\). From the value with all coordinates zero, first exclude every interval of issuer \(4\), since it harms all its peers. Here the argument for \(123\) does not apply directly, because the left end of an interval of issuer \(3\) may have the zero coordinates \(3\) and \(4\), and \(3\) favours \(4\). Since \(y(t_0)=0\), the integrated controls give \(e^{t-t_0}y(t)=Au(t)\), with \(u_4=0\) near \(t_0\). Let \((s,s')\) be an interval of issuer \(3\) with \(s\) near \(t_0\). Its left end has the zero coordinates \(3\) and \(4\) and no others, since \(3\) harms \(1\) and \(2\). No interval of issuer \(3\) lies in \((t_0,s)\). Indeed, such an interval ends when \(y_1\) or \(y_2\) reaches zero, with \(y_4>0\); by the list of starts above, its end is followed at most by one interval of issuer \(2\), and that interval ends at a value whose zero coordinates are \(2\) and \(4\), where no issuer can act; and neither end can be \(s\), whose zero coordinates are \(3\) and \(4\). Hence \(u_3(s)=0\), and
+\[
+ 0=e^{s-t_0}y_4(s)=-b_1u_1(s)-b_2u_2(s)
+\]
+gives \(u_1(s)=u_2(s)=0\), which is impossible because \(\sum_iu_i(s)=e^{s-t_0}-1>0\). So issuer \(3\) does not act near \(t_0\). Then \(e^{t-t_0}y_4(t)=-b_1u_1(t)-b_2u_2(t)\ge0\) excludes issuers \(1\) and \(2\) as well, and no issuer remains. The value with all coordinates zero is therefore not a feasible start. This exhausts all sets of initial zeros and proves that every feasible start has a right neighbourhood with a constant issuer.
+
+A change of issuer can now be only \(4\to3\) or \(3\to2\): a new zero must have been harmed by the old issuer, and the preceding list of starts resolves all simultaneous zeros. An initial issuer \(1\) has no successor. Every issuer harms some spectator, so its interval has length at most \(\log(1+M/|A_{ij}|)\) for any such spectator \(i\), by the exact solution of \(\dot y_i=A_{ij}-y_i\). Thus the total duration is bounded by the sum of four finite bounds. This contradicts \eqref{eq:mc-flow} on a longer fixed time interval. The compact set consequently admits a polynomial with a uniform strictly positive normalized slope.
+
+\paragraph{From the polynomial to profiles.}
+The polynomial just obtained depends only on \(A\) and \(M\): in the set of one-issuer dates one can allow all bounded payoffs of larger coalitions that satisfy \eqref{eq:mc-pair}, a compact family. If there were dates with \(p_{(2)}\to0\), \(D/H\to0\) and \(H>0\) violating half the strict slope margin, compactness would give an element of the set: for a positive limiting \(H\) a one-issuer date without defect, and for \(H\to0\) a tag \eqref{eq:mc-tag}. This contradiction gives common \(\delta>0\), \(c>0\) and a positive lower slope whenever \(p_{(2)}\leq\delta\) and \(D\leq cH\). In the other cases the gradient bound and \eqref{eq:mc-drift} give \(P(x)-P(y)\geq-B_0H-C_0D\). Taking \(K\) and \(C\) large enough proves \eqref{eq:mc-inequality}; when \(H=0\), any displacement is counted exactly by the defect. Summation gives \eqref{eq:mc-fraction}.
+
+Finally, along the all-Wait history let \(s_t=\prod_{k<t}(1-H_k)\). Iterating the Bellman identity gives \(\sum_t s_tD_t\leq4\epsilon\) at an \(\epsilon\)-equilibrium: the remaining gap between the best reply and the honest continuation is nonnegative. Honest Never has probability at most \(\epsilon/\nu\). Indeed, if that probability is positive, each player's planned quit probabilities at late dates tend to zero, and following the profile to a late date and then quitting yields a gain converging to \((-N_i)\Pr(\mathrm{Never})\) for a player with \(N_i\leq-\nu\); the future terminal mass on the surviving history tends to zero.
+
+Fix \(L_0\) large enough that \(aL_0-\operatorname{osc}(P)>0\). Follow the calendar up to cumulative exposure \(L_0\) over regular dates or up to its first date with \(H\geq H_*\), where \(H_*<1\) is fixed and close to one. Before either event, and at the end of a regular prefix, honest reach is at least \(s_*=\exp(-(L_0+1)/(1-H_*))\). This follows by summing \(\log(1-H)\geq-H/(1-H_*)\) over regular dates. If neither event occurs, Never has probability at least \(s_*\), which is impossible for small \(\epsilon\). The unweighted defect is at most \(4\epsilon/s_*\). In the regular case \eqref{eq:mc-fraction} forces a fixed positive exposure at dates with \(p_{(2)}>\delta\). At each such date the probability of at least two quits, conditional on reaching the date, is at least \(p_{(1)}p_{(2)}\geq\delta^2 H\); the events of termination at different dates are disjoint.
+
+At a first date with high hazard, if the second rate is small enough, the largest rate is close to one because \(p_{(1)}\geq H-3p_{(2)}\). The honest payoff of a spectator harmed by that player approaches her strictly negative singleton payoff from that player, uniformly in the continuation value. Her own quit payoff instead approaches her pair payoff with that player, which is nonnegative by \eqref{eq:mc-pair}. This gives a fixed strictly positive defect at that date, which is impossible for small \(\epsilon\). Thus a date with high hazard also has a second rate bounded away from zero, and its probability of joint quitting is bounded below by its reach times the product of its two largest rates. Both cases prove the stated bound on the terminal law.
+
+Proposition~\ref{prop:material} does not give an equilibrium or a particular return of joint quitting. It excludes, in this sign chamber, any construction of profiles with vanishing regret in which long calendars use only singleton timing and asymptotically negligible joint quitting.
+
+\begin{thebibliography}{99}
+\providecommand{\doi}[1]{doi: \href{https://doi.org/#1}{\nolinkurl{#1}}}
+
+\bibitem{aps1990}
+D. Abreu, D. Pearce, and E. Stacchetti.
+\newblock Toward a theory of discounted repeated games with imperfect
+  monitoring.
+\newblock \emph{Econometrica}, 58\penalty0 (5):\penalty0 1041--1063, 1990.
+\newblock \doi{10.2307/2938299}.
+
+\bibitem{ambrosio2008}
+L. Ambrosio.
+\newblock Transport equation and {Cauchy} problem for non-smooth vector fields.
+\newblock In \emph{Calculus of Variations and Nonlinear Partial Differential
+  Equations}, volume 1927 of \emph{Lecture Notes in Mathematics}, pages 1--41.
+  Springer, 2008.
+\newblock \doi{10.1007/978-3-540-75914-0_1}.
+
+\bibitem{akrs2024}
+G. Ashkenazi-Golan, I. Krasikov, C. Rainer, and E. Solan.
+\newblock Absorption paths and equilibria in quitting games.
+\newblock \emph{Mathematical Programming}, 203\penalty0 (1--2):\penalty0
+  735--762, 2024.
+\newblock \doi{10.1007/s10107-022-01807-6}.
+
+\bibitem{akrs2026}
+G. Ashkenazi-Golan, I. Krasikov, C. Rainer, and E. Solan.
+\newblock The {APS} approach for undiscounted quitting games.
+\newblock \emph{International Journal of Game Theory}, 55\penalty0 (1), article
+  19, 2026.
+\newblock \doi{10.1007/s00182-026-00982-6}.
+
+\bibitem{atashbar2026cal}
+T. Atashbar.
+\newblock Finite stopping calendars in controlled stochastic games, 2026a.
+\newblock \url{https://github.com/tatashbar/finite-stopping-calendars-controlled-stochastic-games}.
+\newblock \doi{10.5281/zenodo.25106403}.
+
+\bibitem{atashbar2026i}
+T. Atashbar.
+\newblock Joint quitting in approximate equilibria of quitting games.
+\newblock Part~9 of this series, 2026b.
+\newblock \url{https://github.com/tatashbar/quitting-games-joint-quitting}.
+\newblock \doi{10.5281/zenodo.25080673}.
+
+\bibitem{atashbar2026g}
+T. Atashbar.
+\newblock Private memory tradeoffs in quitting games.
+\newblock Part~7 of this series, 2026c.
+\newblock \url{https://github.com/tatashbar/quitting-games-private-memory}.
+\newblock \doi{10.5281/zenodo.25078036}.
+
+\bibitem{bit2026}
+S. Bose, R. Ibsen-Jensen, and P. Totzke.
+\newblock Bounded-memory strategies in partial-information games.
+\newblock In \emph{Proceedings of the 39th Annual ACM/IEEE Symposium on Logic in
+  Computer Science (LICS 2024)}, 2024.
+\newblock \doi{10.1145/3661814.3662096}.
+\newblock Extended version: arXiv:2405.09406v2, 6 December 2026.
+
+\bibitem{bms2014}
+P. Bouyer, N. Markey, and D. Stan.
+\newblock Mixed {Nash} equilibria in concurrent terminal-reward games.
+\newblock In \emph{34th International Conference on Foundation of Software
+  Technology and Theoretical Computer Science (FSTTCS 2014)}, volume~29 of
+  \emph{LIPIcs}, pages 351--363, 2014.
+\newblock \doi{10.4230/LIPIcs.FSTTCS.2014.351}.
+
+\bibitem{bht2026}
+L. Brice, T.~A. Henzinger, and K.~S. Thejaswini.
+\newblock Algorithms for equilibria in concurrent stopping games.
+\newblock In \emph{46th IARCS Annual Conference on Foundations of Software
+  Technology and Theoretical Computer Science (FSTTCS 2026)}, volume 400 of
+  \emph{LIPIcs}, pages 14:1--14:18, 2026.
+\newblock \doi{10.4230/LIPIcs.FSTTCS.2026.14}.
+
+\bibitem{gershuni2026clock}
+E. Gershuni.
+\newblock Notes and Lean files in the GitHub repository
+  elazarg/UniformEquilibrium:
+  \nolinkurl{math/archive/QUANTILE_CLOCK_COMPRESSION.md} and
+  \nolinkurl{math/notes/CODEX_SKEPTIC__EXPLICIT_FINITE_PORTFOLIO_RATE.md}
+  (commit 61bf457, 2 October 2026);
+  \nolinkurl{UniformEquilibrium/Quitting/Paths/CommonQuantileClockApproximation.lean}
+  (commit 8532184, 5 October 2026; earlier version
+  \nolinkurl{Research/Quitting/EscapeAwareQuantileClockHierarchy.lean}, commit
+  d033950, 26 August 2026a).
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{gershuni2026forbid}
+E. Gershuni.
+\newblock Note in the GitHub repository elazarg/UniformEquilibrium, file
+  \nolinkurl{math/exports/FORBIDDEN_COALITIONS_AND_FIXED_TARGET_MOMENTS.md}
+  at commit 23a3a6b, 18 November 2026b.
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{gershuni2026grand}
+E. Gershuni.
+\newblock Notes in the GitHub repository elazarg/UniformEquilibrium, files
+  \nolinkurl{math/exports/ALL_FOUR_FIRST_QUITTERS_AND_UNBOUNDED_JOINT_DATES.md}
+  at commit cead5ed, 18 November 2026, and
+  \nolinkurl{math/revisit/SHARP_SPARSITY_FOR_COMPULSORY_GRAND_EXITS.md}
+  at commit 1f7a924, 26 November 2026c.
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{gershuni2026exist}
+E. Gershuni.
+\newblock Lean development
+  \nolinkurl{UniformEquilibrium/Quitting/Classification/FinitePlayer/Existence.lean}
+  and note
+  \nolinkurl{math/formalized/UNIFORM_EQUILIBRIUM_FOR_FINITE_QUITTING_GAMES.md}
+  in the GitHub repository elazarg/UniformEquilibrium, commit 79c4fea, 12 December 2026
+  (the note first appeared as \nolinkurl{math/exports/UNIFORM_EQUILIBRIUM_FOR_FINITE_QUITTING_GAMES.md} at commit a4432c8 the same day)d.
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{gershuni2026watch}
+E. Gershuni.
+\newblock Note in the GitHub repository elazarg/UniformEquilibrium, file
+  \nolinkurl{math/notes/CHATGPT_EXTERNAL__FINITE_WATCHDOG_GEOMETRIC_SECURITY_NO_GO.md}
+  at commit 61bf457, 2 October 2026e.
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{neyman2026}
+A. Neyman.
+\newblock Lim-average equilibrium in stochastic games.
+\newblock arXiv:2612.15000, 2026.
+
+\bibitem{schiffner2026}
+Y.~O. Schiffner.
+\newblock Lean 4 formalization for ``Uniform equilibrium in finite stochastic games''.
+\newblock Software archive, version 1, Zenodo, 12 December 2026.
+\newblock \doi{10.5281/zenodo.25130585}.
+
+\bibitem{smirnov1994}
+S.~K. Smirnov.
+\newblock Decomposition of solenoidal vector charges into elementary solenoids,
+  and the structure of normal one-dimensional flows.
+\newblock \emph{St. Petersburg Mathematical Journal}, 5\penalty0 (4):\penalty0
+  841--867, 1994.
+
+\bibitem{solan1999}
+E. Solan.
+\newblock Three-player absorbing games.
+\newblock \emph{Mathematics of Operations Research}, 24\penalty0 (3):\penalty0
+  669--698, 1999.
+\newblock \doi{10.1287/moor.24.3.669}.
+
+\bibitem{ss2020}
+E. Solan and O.~N. Solan.
+\newblock Quitting games and linear complementarity problems.
+\newblock \emph{Mathematics of Operations Research}, 45\penalty0 (2):\penalty0
+  434--454, 2020.
+\newblock \doi{10.1287/moor.2019.0996}.
+
+\bibitem{sv2001}
+E. Solan and N. Vieille.
+\newblock Quitting games.
+\newblock \emph{Mathematics of Operations Research}, 26\penalty0 (2):\penalty0
+  265--285, 2001.
+\newblock \doi{10.1287/moor.26.2.265.10549}.
+
+\bibitem{sv2003}
+E. Solan and N. Vieille.
+\newblock Quitting games -- {An} example.
+\newblock \emph{International Journal of Game Theory}, 31\penalty0
+  (3):\penalty0 365--381, 2003.
+\newblock \doi{10.1007/s001820200125}.
+
+\end{thebibliography}
+
+\end{document}

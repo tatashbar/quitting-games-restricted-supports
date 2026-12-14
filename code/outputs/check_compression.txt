@@ -1,0 +1,5 @@
+[1] forward evaluation = enumeration of planned dates = backward map: 180 calendars, exact
+[2] compression: 72 calendars, all bounds hold; largest ratios to theta: law 0.2155 (bound 32), honest payoffs 0.2513 (bound 64), best replies 0.3168 (bound 72)
+[3a] 20000 rates (mu = 1/10, zeta = 1/1000): violations of |p - p^| <= mu p + 3 zeta: rounding down 0, rounding up 653
+[3b] 80 calendars rounded down: values move by at most 2(n mu + 3nK zeta); largest ratio 0.355
+PASS

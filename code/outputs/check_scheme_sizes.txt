@@ -1,0 +1,23 @@
+n, a: K dates, alphabet size, 1/h, grid points per coordinate, log10 of the transition bound
+n=1, a=1: K=6152, alphabet=1909, 1/h=787584, grid=1575169, log10(transitions)=19.5
+n=1, a=1/2: K=12296, alphabet=4179, 1/h=3148032, grid=6296065, log10(transitions)=21.3
+n=1, a=1/10: K=61448, alphabet=25037, 1/h=78654720, grid=157309441, log10(transitions)=25.6
+n=1, a=1/100: K=614408, alphabet=309390, 1/h=7864435200, grid=15728870401, log10(transitions)=31.7
+n=2, a=1: K=15372, alphabet=4236, 1/h=1967744, grid=3935489, log10(transitions)=37.8
+n=2, a=1/2: K=30732, alphabet=9187, 1/h=7867648, grid=15735297, log10(transitions)=41.2
+n=2, a=1/10: K=153612, alphabet=54202, 1/h=196624640, grid=393249281, log10(transitions)=49.0
+n=2, a=1/100: K=1536012, alphabet=659991, 1/h=19660966400, grid=39321932801, log10(transitions)=60.2
+n=3, a=1: K=28688, alphabet=6752, 1/h=3672192, grid=7344385, log10(transitions)=57.1
+n=3, a=1/2: K=57360, alphabet=14574, 1/h=14684416, grid=29368833, log10(transitions)=62.1
+n=3, a=1/10: K=286736, alphabet=85261, 1/h=367023360, grid=734046721, log10(transitions)=73.4
+n=3, a=1/100: K=2867216, alphabet=1029529, 1/h=36700377600, grid=73400755201, log10(transitions)=89.7
+n=4, a=1: K=46100, alphabet=9394, 1/h=5900928, grid=11801857, log10(transitions)=77.1
+n=4, a=1/2: K=92180, alphabet=20215, 1/h=23598336, grid=47196673, log10(transitions)=83.6
+n=4, a=1/10: K=460820, alphabet=117586, 1/h=589850880, grid=1179701761, log10(transitions)=98.5
+n=4, a=1/100: K=4608020, alphabet=1411730, 1/h=58982668800, grid=117965337601, log10(transitions)=119.8
+n=2, a=1: exact check of the alphabet size 4236 with integer powers: True
+n=1: slope of log10(transitions) in log10(1/a) between a=1e-3 and a=1e-4: 6.06 (5n+1 = 6)
+n=2: slope of log10(transitions) in log10(1/a) between a=1e-3 and a=1e-4: 11.12 (5n+1 = 11)
+n=3: slope of log10(transitions) in log10(1/a) between a=1e-3 and a=1e-4: 16.18 (5n+1 = 16)
+n=4: slope of log10(transitions) in log10(1/a) between a=1e-3 and a=1e-4: 21.23 (5n+1 = 21)
+PASS

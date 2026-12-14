@@ -1,0 +1,29 @@
+== A. example_game.json (two players)
+allowed masks in the file: [0]
+returned calendar [] then Wait: V = ['0', '0'], B = ['1/2', '3/4'], regret = 3/4
+restricted infimum with only the empty mask: every allowed profile is perpetual Wait, so R_F = 3/4 exactly
+scheme at tolerance 1: [1/4, 3/4], calendar []
+saved runs at tolerances 1/2 and 1/4 report [1/2, 3/4] and [5/8, 3/4]: both contain 3/4 (see outputs)
+security from quitting at date 0 (min over opponents' sets): ['1/2', '3/4']
+singleton family {0,1,2}: honest law lives on singletons and Never; minimax lower bound R_F >= 5/9 at weights ['5/9', '4/9']
+calendar (0,1/7) then Wait: regret 9/14 = 0.642857142857
+  singletons, rates ['0', '1', '1/2'], K=4, h=1/128: DP centre value 3/4, calendar [], exact regret by forward evaluation 3/4 = 0.75; |difference| <= (K+1)h: True
+  singletons, rates ['0', '1', '1/2', '1/4', '1/8'], K=4, h=1/256: DP centre value 81/128, calendar [['0', '1/8'], ['1/8', '0'], ['0', '1/4'], ['1/8', '0']], exact regret by forward evaluation 2599/4096 = 0.634521484375; |difference| <= (K+1)h: True
+  all masks, rates ['0', '1', '1/2'], K=4, h=1/128: DP centre value 0, calendar [['1', '1']], exact regret by forward evaluation 0 = 0; |difference| <= (K+1)h: True
+  all masks, rates ['0', '1', '1/2', '1/4', '1/8'], K=4, h=1/256: DP centre value 0, calendar [['1', '1']], exact regret by forward evaluation 0 = 0; |difference| <= (K+1)h: True
+
+== B. three-player table of the grand-coalition section (lambda = 1)
+centered totals: {1: '-1', 2: '-1', 3: '-1', 4: '-1', 5: '-1', 6: '-1', 7: '6'} ; C = 9/2 ; smallest original entry 1
+halving identity (1/2) r_i(S) + (1/2) r_i(S+i) = 0 for every nonempty opponents' set S, r_i({i}) = 0: True -> every best reply is at least C (centered 0)
+stationary product ['4/5', '4/5', '8/37']: V = ['9/2', '9/2', '9/2'], B = ['9/2', '9/2', '9/2'], regret 0, grand-quit probability 1/7, Never 0
+families forbidding {0,1,2}: minimax lower bound with security C: R_F >= 1/3 (weights ['1/3', '1/3', '1/3']); the paper states R_F >= 1/n = 1/3
+same bound with the grand coalition allowed: -11/16 (consistent with R = 0)
+inequality (grand) reg >= (1 - 7 P_I + (3C-1) P_never)/3 holds on 300 random calendars; least regret among the 150 restricted ones 1776087/2097152 = 0.846904277802
+  all masks but {0,1,2}: DP (rates 0,1,1/2,1/4; K=3; h=1/256) centre value 5/64 x scale 8; calendar [['0', '0', '1/4'], ['0', '0', '1/2'], ['0', '0', '1']]; exact regret 5/8 = 0.625
+  all masks: DP (rates 0,1,1/2,1/4; K=3; h=1/256) centre value 15/256 x scale 8; calendar [['1/4', '0', '1/4'], ['1', '1', '1/4']]; exact regret 15/32 = 0.46875
+
+== C. weighted tables, n = 4 (rebuilt from the text)
+lambda=1: zeta=3/10192, A odds r=10193.3332570407, actual rates ['0.9999019063', '0.9999019063', '0.9999019063', '0.06668628926'], stationary regret 3.63e-69, grand-quit probability 0.0666666666666667 vs alpha = 1/15 = 0.0666666666666667
+lambda=40: zeta=615/157771276, A odds r=1231385582.13882, actual rates ['1', '1', '1', '0.9059509655'], stationary regret 1.79e-81, grand-quit probability 0.905950965403998 vs alpha = 16000/17661 = 0.905950965403998
+
+PASS

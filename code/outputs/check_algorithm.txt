@@ -1,0 +1,2 @@
+PASS 140 arbitrary-calendar exact deviation evaluations and 140 compression checks
+PASS exhaustive small DP, direct-deviation comparison, and reconstructed witness
